@@ -59,6 +59,11 @@ refreshes 2026-12-12 00:00 UTC.
   experiment on a synthetic corpus with stand-in encoders are covered by tests. The
   runner has not been executed on Kaggle: the GPU steps, the locked install on Linux,
   the rebuild reproducing the fingerprint, and the GitHub source are untested.
+- **Continuous integration on GitHub.** The workflow runs on every push to the private
+  remote. Both jobs (lint, format check, tests without the neural packages and the CLI
+  on the synthetic corpus; container build and API checks) passed on `62f1d5d`
+  (2026-10-11) and `d3a5582` (2026-12-06). The run before `62f1d5d` failed; that
+  commit fixed it.
 
 ## Known gaps in what was run
 
@@ -68,6 +73,3 @@ refreshes 2026-12-12 00:00 UTC.
   on a weak generator; they say little about what a capable model would produce.
 - Generation experiments retrieve with BM25 only.
 - The scope-detection questions were written by the author of the detection rules.
-- The repository was pushed to a private GitHub remote on 2026-10-11; whether the CI
-  workflow has since run there has not been checked. Its steps were run by hand (lint, format check, tests with the neural packages blocked, the CLI on the
-  synthetic corpus, the container build and its API checks).
