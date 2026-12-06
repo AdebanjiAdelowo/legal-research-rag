@@ -1,7 +1,25 @@
 # Kaggle handoff
 
 Where remote GPU work stands and exactly what the next session should do. Updated
-2026-10-11 12:20 UTC.
+2026-12-06 (checks below); the rest of the file was last revised 2026-10-11 12:20 UTC.
+
+## Check on 2026-12-06: still not submitted, quota exhausted
+
+Version 4 was never submitted after the 2026-10-17 refresh. Read-only checks today:
+
+| Check | Result |
+|---|---|
+| `kaggle/quota.py` | 6.0 h allowed, **10.99 h used, -4.99 h remaining**; refreshes **2026-12-12 00:00 UTC** |
+| `kaggle kernels status .../legal-research-rag-gpu` | `CANCEL_ACKNOWLEDGED` (which version was cancelled is not shown by the CLI; check the kernel's Versions tab) |
+| `kaggle kernels status .../research-innovation-monitor-gpu` | `COMPLETE`; no slot held |
+| Staged `source/COMMIT`, `source/PLAN` | `18973fd0e3bd...`, `followup`; staged runner matches `git show 18973fd:kaggle/run_gpu_experiments.py` |
+
+This week's quota was consumed by other projects' kernels (`physicsnemo-ldc-pinns-*`,
+`mmrag-*`, `peft07-*`, run 2026-12-04 to 12-06), not by this repository. The quota is
+shared across all projects on the account, so the 3 to 4 hour follow-up plan should be
+submitted early in a fresh week, ideally as the only large job until it ends. Nothing
+was submitted on 2026-12-06. The version table below still reflects 2026-10-11; update
+it once the version history on Kaggle has been checked.
 
 ## Decision in force
 

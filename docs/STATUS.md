@@ -1,7 +1,7 @@
 # Experiment status
 
 Which experiments have result files, which do not, and the exact command for each
-that does not. Updated 2026-10-11. Corpus version `c1b900e309df`.
+that does not. Updated 2026-12-06. Corpus version `c1b900e309df`.
 
 ## Run, with results under `results/`
 
@@ -42,7 +42,9 @@ alongside other work, a GPU, or a remote repository. None was started.
 See [KAGGLE_HANDOFF.md](KAGGLE_HANDOFF.md) for versions, commits and the exact next
 command. In short: the encoder comparison is complete and imported; a follow-up plan
 (larger reranker, large entailment judge, reranker-based abstention, generation with
-Phi-3-mini) is staged at commit `18973fd` and not yet submitted.
+Phi-3-mini) is staged at commit `18973fd` and not yet submitted. As of 2026-12-06 the
+shared weekly GPU quota is exhausted (10.99 of 6 h used, by other projects); it
+refreshes 2026-12-12 00:00 UTC.
 
 ## Verified without being an experiment
 
@@ -66,6 +68,6 @@ Phi-3-mini) is staged at commit `18973fd` and not yet submitted.
   on a weak generator; they say little about what a capable model would produce.
 - Generation experiments retrieve with BM25 only.
 - The scope-detection questions were written by the author of the detection rules.
-- The CI workflow has never executed: the repository has no remote. Its steps were run
-  by hand (lint, format check, tests with the neural packages blocked, the CLI on the
+- The repository was pushed to a private GitHub remote on 2026-10-11; whether the CI
+  workflow has since run there has not been checked. Its steps were run by hand (lint, format check, tests with the neural packages blocked, the CLI on the
   synthetic corpus, the container build and its API checks).
