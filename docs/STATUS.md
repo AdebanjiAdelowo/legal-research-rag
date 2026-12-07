@@ -1,7 +1,7 @@
 # Experiment status
 
 Which experiments have result files, which do not, and the exact command for each
-that does not. Updated 2026-12-06. Corpus version `c1b900e309df`.
+that does not. Updated 2026-12-07. Corpus version `c1b900e309df`.
 
 ## Run, with results under `results/`
 
@@ -42,9 +42,8 @@ alongside other work, a GPU, or a remote repository. None was started.
 See [KAGGLE_HANDOFF.md](KAGGLE_HANDOFF.md) for versions, commits and the exact next
 command. In short: the encoder comparison is complete and imported; a follow-up plan
 (larger reranker, large entailment judge, reranker-based abstention, generation with
-Phi-3-mini) is staged at commit `18973fd` and not yet submitted. As of 2026-12-06 the
-shared weekly GPU quota is exhausted (10.99 of 6 h used, by other projects); it
-refreshes 2026-12-12 00:00 UTC.
+Phi-3-mini) at commit `18973fd` was submitted as kernel version 4 on 2026-12-07 and
+was queued at 22:32 UTC. No results yet.
 
 ## Verified without being an experiment
 

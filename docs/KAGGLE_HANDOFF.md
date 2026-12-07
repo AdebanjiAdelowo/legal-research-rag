@@ -1,7 +1,25 @@
 # Kaggle handoff
 
 Where remote GPU work stands and exactly what the next session should do. Updated
-2026-12-06 (checks below); the rest of the file was last revised 2026-10-11 12:20 UTC.
+2026-12-07 (submission below); the rest of the file was last revised 2026-10-11 12:20 UTC.
+
+## Submitted 2026-12-07 22:31 UTC: version 4 is queued
+
+Version 4 (commit `18973fd`, plan `followup`) was pushed with
+`kaggle/kaggle_ipv4.py kernels push ... --accelerator NvidiaTeslaT4` and reported
+`QUEUED` at 22:32 UTC. Before the push: no kernel on the account was running or
+queued; the staged `COMMIT`/`PLAN` and the private dataset's `COMMIT`/`PLAN` both read
+`18973fd0e3bd...`/`followup`; the staged runner matched the commit.
+
+**Quota correction.** The API's `totalTimeAllowed` is 21,600 s (6 h), but the account
+used 66,376 s (18.44 h) this week, which a 6 h cap would not have allowed. The Kaggle
+account shows **30 h a week**, with 11.56 h left at submission and a refresh on
+2026-12-12 00:00 UTC. Treat `totalTimeAllowed` as a base figure, not the cap, and read
+the remaining quota from the account page. `kaggle/quota.py` therefore
+under-reports what is left.
+
+Next: do not resubmit. When it has finished, follow "When a run has finished" below
+with `OUT=~/kaggle-staging/legal-research-rag/output-v4`.
 
 ## Check on 2026-12-06: still not submitted, quota exhausted
 
@@ -104,7 +122,7 @@ https://www.kaggle.com/code/adebanjiadelowo/legal-research-rag-gpu
 | 1 | `fa2a992` | encoders | error after 40 s | Runner did not find the bundle under `/kaggle/input`; fixed in `9ecd6f7` |
 | 2 | `9ecd6f7` | encoders | **complete, validated, imported** | RQ2 results in `results/encoders/`, committed in `e6af5c6` |
 | 3 | `9ecd6f7` | encoders | running when this was written (started about 12:06 UTC) | **Submitted by mistake.** A duplicate of version 2. See below |
-| 4 | `18973fd` | followup | **not submitted** | See "Next action" |
+| 4 | `18973fd` | followup | **submitted 2026-12-07 22:31 UTC, queued** | Retrieve, validate, import when finished |
 
 ### Version 3: an accidental duplicate
 
