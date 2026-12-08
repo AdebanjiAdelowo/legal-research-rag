@@ -1,7 +1,7 @@
 # Experiment status
 
 Which experiments have result files, which do not, and the exact command for each
-that does not. Updated 2026-12-07. Corpus version `c1b900e309df`.
+that does not. Updated 2026-12-08. Corpus version `c1b900e309df`.
 
 ## Run, with results under `results/`
 
@@ -24,26 +24,49 @@ that does not. Updated 2026-12-07. Corpus version `c1b900e309df`.
 | RQ2: legal against general encoder | `encoders/encoders_modernbert-general_vs_modernbert-legal.json`, per-query values beside it, provenance in `encoders/kaggle_run_v2/` | Kaggle Tesla T4, private kernel `adebanjiadelowo/legal-research-rag-gpu` version 2, commit `9ecd6f7`; fingerprint matched; 105 minutes |
 | Container image | none (manual check) | Built locally with Docker 29.8: 589 MB, non-root user, health check passes; `/health`, `/answer`, `/report` and `/citations/validate` answered on the synthetic corpus |
 
-## Not run
+## Kaggle v4 results
 
-Each of these needs a download above 500 MB, more memory than the laptop can spare
-alongside other work, a GPU, or a remote repository. None was started.
+All five steps completed in 4 hours and 2 minutes at `18973fd`. The export
+validator matched the corpus and benchmark fingerprint and scanned 3,406 text
+probes with zero matches. The five JSON results are listed in the [Kaggle
+handoff](KAGGLE_HANDOFF.md#the-follow-up-run-version-4). The imported provenance
+is under `results/kaggle_runs/followup_18973fd0/`.
 
-| Experiment | Why not run | Command |
-|---|---|---|
-| Reranking with a larger or legal-domain cross-encoder | 2.3 GB download (`BAAI/bge-reranker-v2-m3`) | `legalrag experiment rerank reranker=bge-reranker-v2-m3 encoder=bge-small fusion=score alpha=0.7 k1=1.6 b=0.75` |
-| Generation with a capable open model | `Phi-3-mini-4k-instruct` is cached (7.6 GB) but needs about 8 GB of memory beside a 2 GB corpus on an 18 GB shared machine; `Qwen2.5-7B-Instruct` is a 15 GB download | `legalrag experiment rag generator=hf:microsoft/Phi-3-mini-4k-instruct limit=100 eval_judge=nli-xsmall filter_judge=lexical k1=1.6 b=0.75 tag=phi3-mini` (set `LEGALRAG_MAX_GB=14`) |
-| Large entailment judge | 870 MB download | `legalrag experiment judge judges=lexical,nli-xsmall,nli-base,nli-large` |
-| Dense retrieval in the chunking, decomposition, temporal and jurisdiction experiments | Those experiments use BM25 only; a second dense index (171 MB, 20 minutes) is needed for the fixed-window scheme | extend `experiments/chunking.py` and `experiments/decomposition.py` to take a retriever name |
-| Everything above in one job on a GPU | Needs a Kaggle account action: creating a private dataset and pushing a kernel | `kaggle/README.md` |
+## Pending
 
-## Submitted or staged on Kaggle
+**BGE reranking over the legal hybrid.** Use the RQ2 legal encoder and its
+development-selected BM25 weight of 0.5. The rerank experiment selects depth on
+development queries, then records candidate recall, paired ranking metrics, and
+added rerank latency on held-out queries. Run on a GPU with the expected corpus
+built and the locked ML environment installed, from the repository root:
 
-See [KAGGLE_HANDOFF.md](KAGGLE_HANDOFF.md) for versions, commits and the exact next
-command. In short: the encoder comparison is complete and imported; a follow-up plan
-(larger reranker, large entailment judge, reranker-based abstention, generation with
-Phi-3-mini) at commit `18973fd` was submitted as kernel version 4 on 2026-12-07 and
-was queued at 22:32 UTC. No results yet.
+```bash
+PYTHONPATH=src uv run --offline --locked --no-sync python -m legalrag.cli fingerprint --check kaggle/expected_fingerprint.json
+PYTHONPATH=src uv run --offline --locked --no-sync python -m legalrag.cli index modernbert-legal
+PYTHONPATH=src uv run --offline --locked --no-sync python -m legalrag.cli experiment rerank reranker=bge-reranker-v2-m3 encoder=modernbert-legal fusion=score alpha=0.5 k1=1.6 b=0.75
+```
+
+The offline uv flag applies to dependency resolution. Indexing and reranking
+need network access on a machine without cached model weights. Prior T4 runs
+took about 43 minutes to build the legal index and 51 minutes for BM25+BGE
+reranking. Allow about 2.9 GB for the two model downloads and 342 MB for the
+dense index, plus the existing corpus and Python environment. The dense
+embeddings occupy about 684 MB as float32 in memory, alongside the corpus and
+model runtime. The legal index is absent locally.
+
+**Phi-3 with the quoted passage supplied.** The current CLI supports normal
+and gold-case-withheld conditions. A paired condition still needs implementation.
+Use the same generator revision, four-passage budget, query order and judges as
+v4. For queries with a located and date-eligible gold passage, compare normal
+retrieval with evidence that includes that passage. Keep the remaining slots
+filled from the same retrieved list and report how many queries are eligible,
+citation support, and abstention for both conditions on that subset. Phi-3
+weights take about 7.6 GB on disk and need about 8 GB of model memory alongside
+the roughly 2 GB corpus. The v4 generation step took about 110 minutes on a T4
+for two conditions.
+
+Dense and hybrid variants of the chunking, decomposition, temporal and
+jurisdiction experiments also remain pending.
 
 ## Verified without being an experiment
 
@@ -55,9 +78,8 @@ was queued at 22:32 UTC. No results yet.
   measures nothing.
 - **Kaggle preparation, local parts only.** Staging a Git bundle, cloning it and
   verifying the commit, refusing a dirty tree, the export filter, and the encoder
-  experiment on a synthetic corpus with stand-in encoders are covered by tests. The
-  runner has not been executed on Kaggle: the GPU steps, the locked install on Linux,
-  the rebuild reproducing the fingerprint, and the GitHub source are untested.
+  experiment on a synthetic corpus with stand-in encoders are covered by tests. Kaggle v2 and v4 verified the locked Linux install, GPU execution and corpus
+  fingerprint using the bundle source.
 - **Continuous integration on GitHub.** The workflow runs on every push to the private
   remote. Both jobs (lint, format check, tests without the neural packages and the CLI
   on the synthetic corpus; container build and API checks) passed on `62f1d5d`
@@ -66,9 +88,6 @@ was queued at 22:32 UTC. No results yet.
 
 ## Known gaps in what was run
 
-- Reranking, generation and abstention with a reranker all use a 22M-parameter
-  cross-encoder trained on web search. Its negative result should not be generalised.
-- The local language model is 1.1B parameters. Its results show the verifier at work
-  on a weak generator; they say little about what a capable model would produce.
+- BGE reranking was measured over BM25. Its effect over the legal hybrid remains open.
 - Generation experiments retrieve with BM25 only.
 - The scope-detection questions were written by the author of the detection rules.

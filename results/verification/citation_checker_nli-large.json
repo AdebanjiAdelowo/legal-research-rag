@@ -1,0 +1,89 @@
+{
+  "created": "2026-12-08T01:09:53+0000",
+  "config": {
+    "experiment": "citation_checker",
+    "judge": "nli:MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli",
+    "generator": "extractive",
+    "n_queries": 150,
+    "seed": 0
+  },
+  "corpus_version": "c1b900e309df",
+  "git": {
+    "commit": "18973fd0e3bd0e313650e7fc4799d70bfd144649",
+    "dirty_paths": []
+  },
+  "versions": {
+    "python": "3.13.15",
+    "numpy": "2.5.3",
+    "scipy": "1.18.1",
+    "torch": "2.14.1",
+    "sentence-transformers": "6.1.0",
+    "transformers": "5.19.0"
+  },
+  "device": {
+    "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+    "machine": "x86_64",
+    "device": "cuda",
+    "gpu": "Tesla T4"
+  },
+  "false_alarm_on_clean_statements": {
+    "n": 733,
+    "rate": 0.0205,
+    "ci_low": 0.0124,
+    "ci_high": 0.0335
+  },
+  "detection": {
+    "exact_lookup_checks": {
+      "fabricated_citation": {
+        "n": 733,
+        "rate": 1.0,
+        "ci_low": 0.9948,
+        "ci_high": 1.0
+      },
+      "real_but_unretrieved": {
+        "n": 733,
+        "rate": 0.9986,
+        "ci_low": 0.9923,
+        "ci_high": 0.9998
+      },
+      "wrong_name": {
+        "n": 733,
+        "rate": 1.0,
+        "ci_low": 0.9948,
+        "ci_high": 1.0
+      },
+      "marker_out_of_range": {
+        "n": 733,
+        "rate": 1.0,
+        "ci_low": 0.9948,
+        "ci_high": 1.0
+      },
+      "altered_quotation": {
+        "n": 724,
+        "rate": 0.9434,
+        "ci_low": 0.9241,
+        "ci_high": 0.958
+      }
+    },
+    "support_judge_checks": {
+      "swapped_marker": {
+        "n": 733,
+        "rate": 0.7367,
+        "ci_low": 0.7036,
+        "ci_high": 0.7673
+      },
+      "swapped_claim": {
+        "n": 733,
+        "rate": 0.9768,
+        "ci_low": 0.9632,
+        "ci_high": 0.9855
+      },
+      "negated": {
+        "n": 501,
+        "rate": 0.8563,
+        "ci_low": 0.8229,
+        "ci_high": 0.8843
+      }
+    }
+  }
+}

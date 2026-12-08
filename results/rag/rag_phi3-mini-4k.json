@@ -1,0 +1,346 @@
+{
+  "created": "2026-12-08T03:48:22+0000",
+  "config": {
+    "experiment": "rag",
+    "generator": "llm:microsoft/Phi-3-mini-4k-instruct@f39ac1d28e92",
+    "retriever": "bm25",
+    "bm25": {
+      "k1": 1.6,
+      "b": 0.75
+    },
+    "evidence_k": 4,
+    "eval_judge": "nli:cross-encoder/nli-deberta-v3-xsmall",
+    "filter_judge": "lexical-containment",
+    "n_queries": 200
+  },
+  "corpus_version": "c1b900e309df",
+  "git": {
+    "commit": "18973fd0e3bd0e313650e7fc4799d70bfd144649",
+    "dirty_paths": []
+  },
+  "versions": {
+    "python": "3.13.15",
+    "numpy": "2.5.3",
+    "scipy": "1.18.1",
+    "torch": "2.14.1",
+    "sentence-transformers": "6.1.0",
+    "transformers": "5.19.0"
+  },
+  "device": {
+    "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+    "machine": "x86_64",
+    "device": "cuda",
+    "gpu": "Tesla T4"
+  },
+  "conditions": {
+    "normal": {
+      "verification_off": {
+        "answers": 200,
+        "abstained": {
+          "value": 0.005,
+          "ci_low": 0.0009,
+          "ci_high": 0.0278,
+          "n": 200
+        },
+        "gold_in_evidence": {
+          "value": 0.15,
+          "ci_low": 0.1071,
+          "ci_high": 0.2061,
+          "n": 200
+        },
+        "gold_passage_in_evidence": {
+          "value": 0.065,
+          "ci_low": 0.0384,
+          "ci_high": 0.108,
+          "n": 200
+        },
+        "statements_per_answer": {
+          "value": 4.1106,
+          "ci_low": 3.623,
+          "ci_high": 4.593,
+          "n": 199
+        },
+        "citation_precision": {
+          "value": 0.25,
+          "ci_low": 0.0,
+          "ci_high": 0.4286,
+          "n": 12
+        },
+        "citation_recall": {
+          "value": 0.0051,
+          "ci_low": 0.0,
+          "ci_high": 0.0162,
+          "n": 584
+        },
+        "unsupported_claim_rate": {
+          "value": 0.9949,
+          "ci_low": 0.9838,
+          "ci_high": 1.0,
+          "n": 584
+        },
+        "hallucinated_citation_rate": {
+          "value": 0.191,
+          "ci_low": 0.1424,
+          "ci_high": 0.2512,
+          "n": 199
+        },
+        "gold_case_cited": {
+          "value": 0.005,
+          "ci_low": 0.0009,
+          "ci_high": 0.0279,
+          "n": 199
+        },
+        "gold_passage_cited": {
+          "value": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0189,
+          "n": 199
+        },
+        "gold_passage_cited_and_supported": {
+          "value": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0189,
+          "n": 199
+        },
+        "gold_quote_coverage": {
+          "value": 0.4394,
+          "ci_low": 0.4054,
+          "ci_high": 0.4744,
+          "n": 199
+        }
+      },
+      "verification_strict": {
+        "answers": 200,
+        "abstained": {
+          "value": 0.99,
+          "ci_low": 0.9643,
+          "ci_high": 0.9973,
+          "n": 200
+        },
+        "gold_in_evidence": {
+          "value": 0.15,
+          "ci_low": 0.1071,
+          "ci_high": 0.2061,
+          "n": 200
+        },
+        "gold_passage_in_evidence": {
+          "value": 0.065,
+          "ci_low": 0.0384,
+          "ci_high": 0.108,
+          "n": 200
+        },
+        "statements_per_answer": {
+          "value": 2.5,
+          "ci_low": 2.0,
+          "ci_high": 3.0,
+          "n": 2
+        },
+        "citation_precision": {
+          "value": 0.75,
+          "ci_low": 0.0,
+          "ci_high": 1.0,
+          "n": 4
+        },
+        "citation_recall": {
+          "value": 0.75,
+          "ci_low": 0.0,
+          "ci_high": 1.0,
+          "n": 4
+        },
+        "unsupported_claim_rate": {
+          "value": 0.25,
+          "ci_low": 0.0,
+          "ci_high": 1.0,
+          "n": 4
+        },
+        "hallucinated_citation_rate": {
+          "value": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.6576,
+          "n": 2
+        },
+        "gold_case_cited": {
+          "value": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.6576,
+          "n": 2
+        },
+        "gold_passage_cited": {
+          "value": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.6576,
+          "n": 2
+        },
+        "gold_passage_cited_and_supported": {
+          "value": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.6576,
+          "n": 2
+        },
+        "gold_quote_coverage": {
+          "value": 0.4318,
+          "ci_low": 0.3636,
+          "ci_high": 0.5,
+          "n": 2
+        }
+      }
+    },
+    "withheld": {
+      "verification_off": {
+        "answers": 200,
+        "abstained": {
+          "value": 0.01,
+          "ci_low": 0.0027,
+          "ci_high": 0.0357,
+          "n": 200
+        },
+        "gold_in_evidence": {
+          "value": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0188,
+          "n": 200
+        },
+        "gold_passage_in_evidence": {
+          "value": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0188,
+          "n": 200
+        },
+        "statements_per_answer": {
+          "value": 4.1566,
+          "ci_low": 3.6667,
+          "ci_high": 4.6818,
+          "n": 198
+        },
+        "citation_precision": {
+          "value": 0.6429,
+          "ci_low": 0.4286,
+          "ci_high": 1.0,
+          "n": 14
+        },
+        "citation_recall": {
+          "value": 0.0153,
+          "ci_low": 0.0,
+          "ci_high": 0.0358,
+          "n": 587
+        },
+        "unsupported_claim_rate": {
+          "value": 0.9847,
+          "ci_low": 0.9642,
+          "ci_high": 1.0,
+          "n": 587
+        },
+        "hallucinated_citation_rate": {
+          "value": 0.2071,
+          "ci_low": 0.1565,
+          "ci_high": 0.2688,
+          "n": 198
+        },
+        "gold_case_cited": {
+          "value": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.019,
+          "n": 198
+        },
+        "gold_passage_cited": {
+          "value": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.019,
+          "n": 198
+        },
+        "gold_passage_cited_and_supported": {
+          "value": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.019,
+          "n": 198
+        },
+        "gold_quote_coverage": {
+          "value": 0.4362,
+          "ci_low": 0.4024,
+          "ci_high": 0.47,
+          "n": 198
+        }
+      },
+      "verification_strict": {
+        "answers": 200,
+        "abstained": {
+          "value": 0.985,
+          "ci_low": 0.9568,
+          "ci_high": 0.9949,
+          "n": 200
+        },
+        "gold_in_evidence": {
+          "value": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0188,
+          "n": 200
+        },
+        "gold_passage_in_evidence": {
+          "value": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0188,
+          "n": 200
+        },
+        "statements_per_answer": {
+          "value": 4.0,
+          "ci_low": 3.0,
+          "ci_high": 5.0,
+          "n": 3
+        },
+        "citation_precision": {
+          "value": 0.9,
+          "ci_low": 0.75,
+          "ci_high": 1.0,
+          "n": 10
+        },
+        "citation_recall": {
+          "value": 0.9,
+          "ci_low": 0.75,
+          "ci_high": 1.0,
+          "n": 10
+        },
+        "unsupported_claim_rate": {
+          "value": 0.1,
+          "ci_low": 0.0,
+          "ci_high": 0.25,
+          "n": 10
+        },
+        "hallucinated_citation_rate": {
+          "value": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.5615,
+          "n": 3
+        },
+        "gold_case_cited": {
+          "value": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.5615,
+          "n": 3
+        },
+        "gold_passage_cited": {
+          "value": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.5615,
+          "n": 3
+        },
+        "gold_passage_cited_and_supported": {
+          "value": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.5615,
+          "n": 3
+        },
+        "gold_quote_coverage": {
+          "value": 0.6101,
+          "ci_low": 0.3636,
+          "ci_high": 1.0,
+          "n": 3
+        }
+      }
+    }
+  },
+  "generation_seconds": {
+    "mean": 16.3224,
+    "p50": 16.2208,
+    "p95": 22.7767
+  }
+}

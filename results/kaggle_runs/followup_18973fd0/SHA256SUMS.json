@@ -1,0 +1,20 @@
+{
+  "commit_evaluated": "18973fd0e3bd0e313650e7fc4799d70bfd144649",
+  "plan": "followup",
+  "failed_steps": [],
+  "export_archive_sha256": "2e70135c7b6c1daa03a2da6c0da73389cc5ceeb88fc74f9072f38dbda72555e2",
+  "results": {
+    "results/abstention/abstention_bm25+bge-reranker-v2-m3.json": "4b6a853ac0650db67e8a9f40706db00b89d05b666053f1c231312990c38a3809",
+    "results/rag/rag_phi3-mini-4k.json": "c7c7bf175dbe7abd9faa1dbde0711c122ee827880a12eabe54c119404f87a850",
+    "results/rerank/rerank_bm25_bge-reranker-v2-m3.json": "ae82ac74cadd5f2d84922209856c3d55d394044ee2fdd8d60f774451efcca5be",
+    "results/verification/citation_checker_nli-large.json": "11d835af33d81cb99264f34d77bf6ceac244fe5f95bfbfcbed1fbfbff27b710d",
+    "results/verification/judge_validation_lexical+nli-xsmall+nli-base+nli-large.json": "dec4d061c5a84425fa196078dd582d42055da666ddac706836498379ba6d4580"
+  },
+  "provenance_files": {
+    "fingerprint.json": "94cce4125f46f32d1ee836647b6e0f8015a12ac0d4c16cf369c10f74dae227e1",
+    "indexes/bm25.json": "f3ad933c553b2982508e6170011d8ea6bc6becd0067e1a071acc5fabf84695e1",
+    "manifest.json": "d62d2a0cac4f37513bab206d13a237f14ea35f8cd4996b144f690178cf4869a3",
+    "provenance.json": "00b02912cccb0baa4001c88e45bb2c75ab47f09590018144ac9c2946464c2f14",
+    "requirements-frozen.txt": "6be591973c8e042c3588c940ebcd73b496c6e150f69451c0d637dd5154b6552f"
+  }
+}

@@ -436,3 +436,24 @@ reported in the tables.
 | Citations in the query leak the answer | They lowered BM25's score |
 | Query decomposition helps multi-issue queries | No effect with BM25, even with oracle splits |
 | A retrieval-score threshold supports abstention | At chance when the right case is missing |
+
+
+## Kaggle v4 follow-up
+
+BGE reranking over BM25 left the quoted case within the reranked depth for
+49.35% of test queries. It improved nDCG@10 by 0.0039 (paired 95% interval
+−0.0063 to +0.0141) at 1.014 seconds of added latency per query. Under
+gold-case withholding, its top score gave AUROC 0.5086 and caught 32% of
+withheld cases at 68.7% coverage on the answerable queries.
+
+The large entailment judge detected 85.6% of planted negations in the citation
+checker and flagged 2.05% of 733 clean statements. On the separate support-pair
+test, its development-tuned threshold accepted 72% of true quotations and
+9% of negated claims.
+
+For Phi-3, normal BM25 retrieval supplied the quoted case for 30 of 200 queries
+and the quoted passage for 13. With verification off, 19% of answered queries
+had a hallucinated citation. Strict lexical verification abstained on about
+99% of queries, leaving very few answers for estimating citation precision.
+A paired gold-passage condition would measure how much answer quality improves
+when the generator receives the evidence used by the benchmark.

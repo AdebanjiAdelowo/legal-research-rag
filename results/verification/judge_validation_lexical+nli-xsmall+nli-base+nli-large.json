@@ -1,0 +1,306 @@
+{
+  "created": "2026-12-08T00:57:13+0000",
+  "config": {
+    "experiment": "judge_validation",
+    "n_per_kind": 300,
+    "n_per_kind_dev": 300,
+    "seed": 0
+  },
+  "corpus_version": "c1b900e309df",
+  "git": {
+    "commit": "18973fd0e3bd0e313650e7fc4799d70bfd144649",
+    "dirty_paths": []
+  },
+  "versions": {
+    "python": "3.13.15",
+    "numpy": "2.5.3",
+    "scipy": "1.18.1",
+    "torch": "2.14.1",
+    "sentence-transformers": "6.1.0",
+    "transformers": "5.19.0"
+  },
+  "device": {
+    "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+    "machine": "x86_64",
+    "device": "cuda",
+    "gpu": "Tesla T4"
+  },
+  "judges": {
+    "lexical-containment": {
+      "threshold": 0.6,
+      "accept_rate": {
+        "supported": {
+          "n": 300,
+          "accepted": 0.9867,
+          "ci_low": 0.9662,
+          "ci_high": 0.9948
+        },
+        "other_case": {
+          "n": 300,
+          "accepted": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0126
+        },
+        "same_case": {
+          "n": 300,
+          "accepted": 0.04,
+          "ci_low": 0.023,
+          "ci_high": 0.0686
+        },
+        "negated": {
+          "n": 300,
+          "accepted": 0.9867,
+          "ci_low": 0.9662,
+          "ci_high": 0.9948
+        }
+      },
+      "recall_on_supported": 0.9867,
+      "precision_of_supported_label": 0.4901,
+      "accuracy": 0.74,
+      "calibrated_on_dev": {
+        "threshold": 0.778,
+        "accept_rate": {
+          "supported": {
+            "n": 300,
+            "accepted": 0.96,
+            "ci_low": 0.9314,
+            "ci_high": 0.977
+          },
+          "other_case": {
+            "n": 300,
+            "accepted": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.0126
+          },
+          "same_case": {
+            "n": 300,
+            "accepted": 0.01,
+            "ci_low": 0.0034,
+            "ci_high": 0.029
+          },
+          "negated": {
+            "n": 300,
+            "accepted": 0.96,
+            "ci_low": 0.9314,
+            "ci_high": 0.977
+          }
+        },
+        "recall_on_supported": 0.96,
+        "precision_of_supported_label": 0.4974,
+        "accuracy": 0.7475
+      },
+      "auroc": {
+        "other_case": 0.9996,
+        "same_case": 0.9954,
+        "negated": 0.5
+      }
+    },
+    "nli:cross-encoder/nli-deberta-v3-xsmall": {
+      "threshold": 0.5,
+      "accept_rate": {
+        "supported": {
+          "n": 300,
+          "accepted": 0.6867,
+          "ci_low": 0.6321,
+          "ci_high": 0.7365
+        },
+        "other_case": {
+          "n": 300,
+          "accepted": 0.0133,
+          "ci_low": 0.0052,
+          "ci_high": 0.0338
+        },
+        "same_case": {
+          "n": 300,
+          "accepted": 0.0367,
+          "ci_low": 0.0206,
+          "ci_high": 0.0645
+        },
+        "negated": {
+          "n": 300,
+          "accepted": 0.15,
+          "ci_low": 0.114,
+          "ci_high": 0.1948
+        }
+      },
+      "recall_on_supported": 0.6867,
+      "precision_of_supported_label": 0.7744,
+      "accuracy": 0.8717,
+      "calibrated_on_dev": {
+        "threshold": 0.507,
+        "accept_rate": {
+          "supported": {
+            "n": 300,
+            "accepted": 0.6867,
+            "ci_low": 0.6321,
+            "ci_high": 0.7365
+          },
+          "other_case": {
+            "n": 300,
+            "accepted": 0.0133,
+            "ci_low": 0.0052,
+            "ci_high": 0.0338
+          },
+          "same_case": {
+            "n": 300,
+            "accepted": 0.0367,
+            "ci_low": 0.0206,
+            "ci_high": 0.0645
+          },
+          "negated": {
+            "n": 300,
+            "accepted": 0.15,
+            "ci_low": 0.114,
+            "ci_high": 0.1948
+          }
+        },
+        "recall_on_supported": 0.6867,
+        "precision_of_supported_label": 0.7744,
+        "accuracy": 0.8717
+      },
+      "auroc": {
+        "other_case": 0.9376,
+        "same_case": 0.9141,
+        "negated": 0.8527
+      }
+    },
+    "nli:MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli": {
+      "threshold": 0.5,
+      "accept_rate": {
+        "supported": {
+          "n": 300,
+          "accepted": 0.9033,
+          "ci_low": 0.8646,
+          "ci_high": 0.9318
+        },
+        "other_case": {
+          "n": 300,
+          "accepted": 0.2133,
+          "ci_low": 0.1708,
+          "ci_high": 0.2632
+        },
+        "same_case": {
+          "n": 300,
+          "accepted": 0.3033,
+          "ci_low": 0.2541,
+          "ci_high": 0.3576
+        },
+        "negated": {
+          "n": 300,
+          "accepted": 0.3067,
+          "ci_low": 0.2572,
+          "ci_high": 0.361
+        }
+      },
+      "recall_on_supported": 0.9033,
+      "precision_of_supported_label": 0.5232,
+      "accuracy": 0.77,
+      "calibrated_on_dev": {
+        "threshold": 0.937,
+        "accept_rate": {
+          "supported": {
+            "n": 300,
+            "accepted": 0.7033,
+            "ci_low": 0.6493,
+            "ci_high": 0.7522
+          },
+          "other_case": {
+            "n": 300,
+            "accepted": 0.0267,
+            "ci_low": 0.0136,
+            "ci_high": 0.0517
+          },
+          "same_case": {
+            "n": 300,
+            "accepted": 0.1033,
+            "ci_low": 0.0738,
+            "ci_high": 0.1429
+          },
+          "negated": {
+            "n": 300,
+            "accepted": 0.1,
+            "ci_low": 0.0709,
+            "ci_high": 0.1392
+          }
+        },
+        "recall_on_supported": 0.7033,
+        "precision_of_supported_label": 0.7536,
+        "accuracy": 0.8683
+      },
+      "auroc": {
+        "other_case": 0.932,
+        "same_case": 0.8796,
+        "negated": 0.8915
+      }
+    },
+    "nli:MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli": {
+      "threshold": 0.5,
+      "accept_rate": {
+        "supported": {
+          "n": 300,
+          "accepted": 0.88,
+          "ci_low": 0.8383,
+          "ci_high": 0.912
+        },
+        "other_case": {
+          "n": 300,
+          "accepted": 0.1633,
+          "ci_low": 0.1258,
+          "ci_high": 0.2094
+        },
+        "same_case": {
+          "n": 300,
+          "accepted": 0.26,
+          "ci_low": 0.2136,
+          "ci_high": 0.3124
+        },
+        "negated": {
+          "n": 300,
+          "accepted": 0.24,
+          "ci_low": 0.1952,
+          "ci_high": 0.2914
+        }
+      },
+      "recall_on_supported": 0.88,
+      "precision_of_supported_label": 0.5702,
+      "accuracy": 0.8042,
+      "calibrated_on_dev": {
+        "threshold": 0.975,
+        "accept_rate": {
+          "supported": {
+            "n": 300,
+            "accepted": 0.72,
+            "ci_low": 0.6667,
+            "ci_high": 0.7678
+          },
+          "other_case": {
+            "n": 300,
+            "accepted": 0.03,
+            "ci_low": 0.0159,
+            "ci_high": 0.056
+          },
+          "same_case": {
+            "n": 300,
+            "accepted": 0.1,
+            "ci_low": 0.0709,
+            "ci_high": 0.1392
+          },
+          "negated": {
+            "n": 300,
+            "accepted": 0.0867,
+            "ci_low": 0.0598,
+            "ci_high": 0.124
+          }
+        },
+        "recall_on_supported": 0.72,
+        "precision_of_supported_label": 0.7687,
+        "accuracy": 0.8758
+      },
+      "auroc": {
+        "other_case": 0.9273,
+        "same_case": 0.8808,
+        "negated": 0.8942
+      }
+    }
+  }
+}

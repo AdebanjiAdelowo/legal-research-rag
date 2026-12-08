@@ -109,6 +109,16 @@ laptop. Several results go against the usual expectation and are reported as mea
     (0.172 against 0.176), and it did not find the quoted paragraph more often than the
     general one. Its training data may include opinions in this corpus, so part of the
     dense gain may be exposure and not domain adaptation.
+12. **BGE reranking added about one second per query on a T4.** BM25 nDCG@10
+    rose from 0.1763 to 0.1802, with a paired 95% interval of −0.0063 to +0.0141
+    for the difference. Its top-score abstention signal still had AUROC 0.509
+    when the gold case was withheld.
+13. **The large entailment judge traded recall for precision.** Tuning on
+    development pairs reduced acceptance of negated claims from 24% to 9% and
+    acceptance of true quotations from 88% to 72% on the test pairs.
+14. **Phi-3 rarely produced a usable cited answer.** With normal BM25 retrieval,
+    15% of queries had the quoted case in evidence and 6.5% had the quoted passage.
+    Strict lexical verification left answers on about 1% of the 200 queries.
 <!-- findings:end -->
 
 ## Architecture
@@ -235,10 +245,8 @@ All figures below are generated from the files under `results/` by
 | Measured locally | Retrieval with BM25 and `bge-small-en-v1.5`, reranking, chunking, query decomposition, temporal and jurisdiction experiments, abstention, judge and citation-checker validation, generation with the extractive generator and a 1.1B local model, latency | Tables below; Apple M3 Pro, small models, corpus version `c1b900e309df` |
 | Checked end to end, not a measurement | One question answered on the full 4,940-opinion corpus with the default configuration: constraint parsing, date and binding-authority filters, evidence selection, extraction, citation checks and the report | `legalrag ask`, see [Usage](#usage) |
 | Measured on a Kaggle GPU | RQ2: the legal-domain encoder against its general-purpose parent, on the same passages, queries and labels as the local runs | Table below; Tesla T4, commit `9ecd6f7`, provenance under `results/encoders/kaggle_run_v2/` |
-| Pending | A larger reranker, the large entailment judge, and generation with a capable open model | Prepared for the same Kaggle runner; [kaggle/README.md](kaggle/README.md) |
-
-A pending row has no numbers anywhere in this repository. When a pending experiment
-is run, its result file is added under `results/` and its table appears below.
+| Measured on a Kaggle GPU | BGE reranking and abstention, large entailment judge and citation checker, and Phi-3 generation | Tesla T4, commit `18973fd`, provenance under `results/kaggle_runs/followup_18973fd0/` |
+| Pending | BGE reranking over the legal hybrid and Phi-3 with the quoted passage supplied | [Experiment status](docs/STATUS.md#pending) |
 
 <!-- results:start -->
 ### Retrieval: BM25, dense and hybrid (RQ1)
@@ -328,6 +336,20 @@ Peak GPU memory for query encoding is measured without unloading the encoder eva
 The legal model was fine-tuned on synthetic queries over U.S. court opinions that may include opinions in this corpus, so a difference in its favour can reflect exposure to the documents as well as domain adaptation.
 
 ### Cross-encoder reranking (RQ3)
+
+| System | Recall@10 | MRR@10 | nDCG@10 | Passage hit@10 | Added latency per query |
+|---|---|---|---|---|---|
+| First stage: BM25 | 0.305 [0.285, 0.326] | 0.137 [0.125, 0.149] | 0.176 [0.163, 0.190] | 0.127 [0.112, 0.142] | n/a |
+| + BAAI/bge-reranker-v2-m3 on top 50 | 0.320 [0.299, 0.341] | 0.138 [0.126, 0.150] | 0.180 [0.168, 0.194] | 0.130 [0.115, 0.145] | 1014 ms |
+
+Device: cuda. First stage alone on the development queries: nDCG@10 0.188. Depth chosen on 300 development queries from 20: nDCG@10 0.197, 50: nDCG@10 0.206, 100: nDCG@10 0.193. Share of queries whose case is within the reranked passages: 0.493.
+
+| Comparison | Difference |
+|---|---|
+| reranked vs first stage [ndcg@10] | +0.004 [-0.006, +0.014], p = 1.000 |
+| reranked vs first stage [recall@10] | +0.015 [-0.001, +0.031], p = 0.304 |
+| reranked vs first stage [mrr@10] | +0.001 [-0.010, +0.011], p = 1.000 |
+| reranked vs first stage [passage_hit@10] | +0.003 [-0.011, +0.016], p = 1.000 |
 
 | System | Recall@10 | MRR@10 | nDCG@10 | Passage hit@10 | Added latency per query |
 |---|---|---|---|---|---|
@@ -463,6 +485,18 @@ Under the wrong-circuit filter the best retrieval score separates matched from m
 
 Extractive statements are sentences copied from the passage they cite, so their true citation precision is 1. The figure shown is the share the entailment judge confirmed, which measures the judge. Strict filtering with the lexical judge removes nothing from verbatim text, so the columns match.
 
+**Generator `llm:microsoft/Phi-3-mini-4k-instruct@f39ac1d28e92`**, retrieval bm25, 200 test queries, 4 evidence passages. Support judged by `nli:cross-encoder/nli-deberta-v3-xsmall`; strict filter uses `lexical-containment`. Generation: 16221 ms median.
+
+| Measure | normal, verification off | normal, verification strict | withheld, verification off | withheld, verification strict |
+|---|---|---|---|---|
+| Abstained | 0.01 [0.00, 0.03] | 0.99 [0.96, 1.00] | 0.01 [0.00, 0.04] | 0.98 [0.96, 0.99] |
+| Citation precision | 0.25 [0.00, 0.43] | 0.75 [0.00, 1.00] | 0.64 [0.43, 1.00] | 0.90 [0.75, 1.00] |
+| Citation recall | 0.01 [0.00, 0.02] | 0.75 [0.00, 1.00] | 0.02 [0.00, 0.04] | 0.90 [0.75, 1.00] |
+| Unsupported-claim rate | 0.99 [0.98, 1.00] | 0.25 [0.00, 1.00] | 0.98 [0.96, 1.00] | 0.10 [0.00, 0.25] |
+| Answers with a hallucinated citation | 0.19 [0.14, 0.25] | 0.00 [0.00, 0.66] | 0.21 [0.16, 0.27] | 0.00 [0.00, 0.56] |
+| Cites the quoted case | 0.01 [0.00, 0.03] | 0.00 [0.00, 0.66] | 0.00 [0.00, 0.02] | 0.00 [0.00, 0.56] |
+| Cites the quoted passage | 0.00 [0.00, 0.02] | 0.00 [0.00, 0.66] | 0.00 [0.00, 0.02] | 0.00 [0.00, 0.56] |
+
 **Generator `llm:TinyLlama/TinyLlama-1.1B-Chat-v1.0`**, retrieval bm25, 100 test queries, 3 evidence passages. Support judged by `nli:cross-encoder/nli-deberta-v3-xsmall`; strict filter uses `lexical-containment`. Generation: 9016 ms median.
 
 | Measure | normal, verification off | normal, verification strict | withheld, verification off | withheld, verification strict |
@@ -488,7 +522,9 @@ In the withheld condition the case the court quoted is removed before retrieval.
 | nli:cross-encoder/nli-deberta-v3-xsmall | 0.50 (default) | 0.69 [0.63, 0.74] | 0.01 | 0.04 | 0.15 | 0.87 | 0.77 |
 | nli:cross-encoder/nli-deberta-v3-xsmall | 0.51 (tuned on development pairs) | 0.69 [0.63, 0.74] | 0.01 | 0.04 | 0.15 | 0.87 | 0.77 |
 | nli:MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli | 0.50 (default) | 0.90 [0.86, 0.93] | 0.21 | 0.30 | 0.31 | 0.77 | 0.52 |
-| nli:MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli | 0.95 (tuned on development pairs) | 0.65 [0.60, 0.70] | 0.02 | 0.10 | 0.10 | 0.86 | 0.75 |
+| nli:MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli | 0.94 (tuned on development pairs) | 0.70 [0.65, 0.75] | 0.03 | 0.10 | 0.10 | 0.87 | 0.75 |
+| nli:MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli | 0.50 (default) | 0.88 [0.84, 0.91] | 0.16 | 0.26 | 0.24 | 0.80 | 0.57 |
+| nli:MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli | 0.97 (tuned on development pairs) | 0.72 [0.67, 0.77] | 0.03 | 0.10 | 0.09 | 0.88 | 0.77 |
 
 **Planted citation errors**, judge `lexical-containment`. False alarms on 1,447 clean verbatim statements: 0.0%.
 
@@ -502,6 +538,19 @@ In the withheld condition the case the court quoted is removed before retrieval.
 | swapped marker | support judge | 1447 | 0.747 [0.724, 0.769] |
 | swapped claim | support judge | 1447 | 1.000 [0.997, 1.000] |
 | negated | support judge | 965 | 0.021 [0.013, 0.032] |
+
+**Planted citation errors**, judge `nli:MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli`. False alarms on 733 clean verbatim statements: 2.1%.
+
+| Planted error | Check | n | Detected |
+|---|---|---|---|
+| fabricated citation | exact lookup | 733 | 1.000 [0.995, 1.000] |
+| real but unretrieved | exact lookup | 733 | 0.999 [0.992, 1.000] |
+| wrong name | exact lookup | 733 | 1.000 [0.995, 1.000] |
+| marker out of range | exact lookup | 733 | 1.000 [0.995, 1.000] |
+| altered quotation | exact lookup | 724 | 0.943 [0.924, 0.958] |
+| swapped marker | support judge | 733 | 0.737 [0.704, 0.767] |
+| swapped claim | support judge | 733 | 0.977 [0.963, 0.986] |
+| negated | support judge | 501 | 0.856 [0.823, 0.884] |
 
 **Planted citation errors**, judge `nli:cross-encoder/nli-deberta-v3-xsmall`. False alarms on 733 clean verbatim statements: 20.9%.
 
@@ -517,6 +566,17 @@ In the withheld condition the case the court quoted is removed before retrieval.
 | negated | support judge | 501 | 0.942 [0.918, 0.959] |
 
 ### Abstention (RQ7)
+
+Signal: cross-encoder score of the best passage (bge-reranker-v2-m3). Threshold tuned on 600 development queries; 600 test queries.
+
+| Condition in which the quoted case is unreachable | n | AUROC | Abstained (correct) | Answerable queries still answered |
+|---|---|---|---|---|
+| quoted case removed from the pool | 600 | 0.51 | 32% | 69% |
+| as-of date moved before the quoted case | 600 | 0.59 | 44% | 69% |
+| another circuit's court of appeals searched | 600 | 0.68 | 59% | 69% |
+| state-law, foreign-law and non-legal questions | 40 | 0.94 | 98% | 69% |
+
+The same score predicts whether the quoted case is in the top five with AUROC 0.60.
 
 Signal: cross-encoder score of the best passage (minilm-l6). Threshold tuned on 600 development queries; 600 test queries.
 

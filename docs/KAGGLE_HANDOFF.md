@@ -162,8 +162,10 @@ Also expected in the export: `provenance.json` (commit, plan, machine, step timi
 `failed_steps`), `fingerprint.json`, `manifest.json`, `requirements-frozen.txt`,
 `indexes/bm25/meta.json` and `logs/`.
 
-Runtime is not known. A rough estimate is three to four hours; none of these steps
-has run on a GPU before, so a failed step is possible and is handled by design.
+Version 4 completed on 2026-12-08 in 14,528.7 seconds. All five steps
+exited successfully. The archive passed validation and the five result files
+and provenance were imported under `results/`. Archive SHA-256
+`2e70135c7b6c1daa03a2da6c0da73389cc5ceeb88fc74f9072f38dbda72555e2`.
 
 ## When a run has finished
 
@@ -221,8 +223,7 @@ SHA-256 `23ac7895694576d7cae611891541f23555832d1aae35864feef09f5b313f8394`).
 
 ## Remaining scientific experiments
 
-1. The follow-up run above: a stronger reranker (RQ3), the large entailment judge,
-   reranker-based abstention (RQ7), and generation with a capable model (RQ4).
+1. A paired Phi-3 evaluation with the quoted passage supplied.
 2. Dense and hybrid retrieval in the chunking, decomposition, temporal and
    jurisdiction experiments, which use BM25 only.
 3. Reranking over the best first stage (hybrid with the legal encoder), which needs
