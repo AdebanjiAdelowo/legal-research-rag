@@ -3,6 +3,23 @@
 Where remote GPU work stands and exactly what the next session should do. Updated
 2026-12-07 (submission below); the rest of the file was last revised 2026-10-11 12:20 UTC.
 
+## Version 5 submitted
+
+On 2026-12-08 Kaggle accepted notebook version 5 on a Tesla T4. The first
+status check returned `QUEUED`. The private source dataset was ready before
+submission. It carries commit `007b6196dc72033c335001476efc160f47976d99` and
+plan `evidence`. Kaggle reported 7.52 GPU hours remaining before submission.
+
+Expected results are `rerank/rerank_hybrid-score-modernbert-legal_bge-reranker-v2-m3.json`
+and `rag/rag_phi3-mini-4k-gold-evidence.json`. Check the status before
+retrieving version 5. Once complete, download the explicit version into a
+fresh directory and validate before importing:
+
+```bash
+kaggle kernels output adebanjiadelowo/legal-research-rag-gpu/5 -p /private/tmp/legal-research-rag-output-v5 --page-size 200
+uv run --offline --locked --no-sync python kaggle/validate_export.py /private/tmp/legal-research-rag-output-v5
+```
+
 ## Submitted 2026-12-07 22:31 UTC: version 4 is queued
 
 Version 4 (commit `18973fd`, plan `followup`) was pushed with
