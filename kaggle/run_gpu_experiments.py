@@ -367,8 +367,64 @@ def plan_followup() -> None:
             log(f"step {name} failed with exit code {code}; continuing")
 
 
+def plan_evidence() -> None:
+    legalrag("index", "bm25", name="index-bm25")
+    batch = os.environ.get("LEGALRAG_BATCH_SIZE", str(BATCH_SIZES[-1]))
+    indexed = legalrag(
+        "index",
+        LEGAL,
+        "--batch-size",
+        batch,
+        "--max-tokens",
+        "512",
+        name="index-legal",
+        check=False,
+    )
+    if indexed != 0:
+        FAILED.append("index-legal")
+        log("legal index failed; skipping hybrid reranking")
+    elif (
+        legalrag(
+            "experiment",
+            "rerank",
+            f"reranker={RERANKER}",
+            f"encoder={LEGAL}",
+            "fusion=score",
+            "alpha=0.5",
+            *BM25,
+            name="rerank-legal-hybrid",
+            check=False,
+        )
+        != 0
+    ):
+        FAILED.append("rerank-legal-hybrid")
+    if (
+        legalrag(
+            "experiment",
+            "rag",
+            f"generator={GENERATOR}",
+            "limit=200",
+            "evidence_k=4",
+            "eval_judge=nli-xsmall",
+            "filter_judge=lexical",
+            *BM25,
+            "gold_evidence=1",
+            "tag=phi3-mini-4k-gold-evidence",
+            name="rag-gold-evidence",
+            check=False,
+        )
+        != 0
+    ):
+        FAILED.append("rag-gold-evidence")
+
+
 FAILED: list[str] = []
-PLANS = {"encoders": plan_encoders, "full": plan_full, "followup": plan_followup}
+PLANS = {
+    "encoders": plan_encoders,
+    "full": plan_full,
+    "followup": plan_followup,
+    "evidence": plan_evidence,
+}
 
 
 # -- export --------------------------------------------------------------------

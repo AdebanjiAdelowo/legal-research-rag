@@ -42,6 +42,7 @@ from legalrag.provenance import run_record, write_jsonl, write_result
 from legalrag.rag import types as T
 from legalrag.rag.evidence import select_evidence
 from legalrag.rag.generate import make_generator
+from legalrag.retrieval.core import Ranking
 from legalrag.retrieval.rerank import Reranker, apply_scores, head_texts
 from legalrag.verify.judges import SUPPORTED, make_judge
 from legalrag.verify.verifier import CitationIndex, CitationVerifier, summarise
@@ -143,6 +144,36 @@ def _aggregate(rows: list[dict]) -> dict:
     return out
 
 
+def _eligible_gold_chunks(bench, queries):
+    paragraphs = {para for query in queries for para in query.gold_paras}
+    by_paragraph = {}
+    for idx, chunk in enumerate(bench.store.chunks):
+        for para in paragraphs.intersection(chunk.para_ids):
+            by_paragraph.setdefault(para, []).append(idx)
+
+    eligible = {}
+    for query, mask in zip(queries, bench.masks(queries), strict=True):
+        candidates = {
+            idx
+            for para in query.gold_paras
+            for idx in by_paragraph.get(para, ())
+            if (mask is None or mask[idx]) and bench.store.chunks[idx].case_id in query.gold_cases
+        }
+        if candidates:
+            eligible[query.query_id] = min(candidates)
+    return eligible
+
+
+def _supply_gold(ranking, evidence, query, gold_idx):
+    if any(set(query.gold_paras).intersection(item.para_ids) for item in evidence):
+        return ranking
+    keep = ranking.idx != gold_idx
+    return Ranking(
+        np.concatenate(([gold_idx], ranking.idx[keep])),
+        np.concatenate((np.zeros(1, dtype=ranking.scores.dtype), ranking.scores[keep])),
+    )
+
+
 def run(
     generator: str = "extractive",
     limit: int = 300,
@@ -154,11 +185,21 @@ def run(
     k1: float | None = None,
     b: float | None = None,
     tag: str | None = None,
+    gold_evidence: int = 0,
 ):
     bench = Bench.load()
     if k1 is not None and b is not None:
         bench.bm25.set_params(float(k1), float(b))
     queries = bench.queries("test", int(limit))
+    n_selected = len(queries)
+    gold_chunks = {}
+    if gold_evidence:
+        if int(evidence_k) < 1:
+            raise ValueError("gold evidence requires at least one evidence slot")
+        gold_chunks = _eligible_gold_chunks(bench, queries)
+        queries = [q for q in queries if q.query_id in gold_chunks]
+        if not queries:
+            raise ValueError("no selected queries have a date-eligible gold passage")
     texts = [q.text for q in queries]
     gen = make_generator(generator)
     index = CitationIndex(bench.store.cases)
@@ -166,16 +207,18 @@ def run(
     filterer = CitationVerifier(index, make_judge(filter_judge)) if filter_judge else None
     model = Reranker(reranker) if reranker else None
 
-    conditions = {
-        "normal": bench.masks(queries),
-        "withheld": [
+    normal_masks = bench.masks(queries)
+    conditions = {"normal": normal_masks}
+    if gold_evidence:
+        conditions["gold_supplied"] = normal_masks
+    else:
+        conditions["withheld"] = [
             bench.store.mask(before=q.date, exclude_cases=tuple(q.gold_cases)) for q in queries
-        ],
-    }
+        ]
     results, dump, latency = {}, [], []
     for name, masks in conditions.items():
-        run_ = bench.first_stage("bm25", texts, masks, name if name != "normal" else "as_of",
-                                 depth=200)  # fmt: skip
+        cache_name = "withheld" if name == "withheld" else "as_of"
+        run_ = bench.first_stage("bm25", texts, masks, cache_name, depth=200)
         rows, rows_filtered = [], []
         for q, ranking in zip(queries, run_.rankings, strict=True):
             if model is not None:
@@ -183,6 +226,10 @@ def run(
                     ranking, model.score(q.text, head_texts(ranking, bench.store, int(top_n)))
                 )
             evidence = select_evidence(ranking, bench.store, k=int(evidence_k), per_case=2)
+            if name == "gold_supplied":
+                supplied = _supply_gold(ranking, evidence, q, gold_chunks[q.query_id])
+                if supplied is not ranking:
+                    evidence = select_evidence(supplied, bench.store, k=int(evidence_k), per_case=2)
             start = time.perf_counter()
             abstained, statements, raw = gen.generate(q.text, evidence)
             latency.append(time.perf_counter() - start)
@@ -230,6 +277,8 @@ def run(
             results[name]["verification_strict"] = _aggregate(rows_filtered)
 
     name = tag or generator.replace("/", "_").replace(":", "-")
+    if gold_evidence and not tag:
+        name += "-gold-evidence"
     result = run_record(
         {
             "experiment": "rag",
@@ -240,6 +289,7 @@ def run(
             "eval_judge": evaluator.judge.name,
             "filter_judge": filterer.judge.name if filterer else None,
             "n_queries": len(queries),
+            **({"n_selected": n_selected, "gold_evidence": True} if gold_evidence else {}),
         },
         bench.store.corpus_version,
         conditions=results,

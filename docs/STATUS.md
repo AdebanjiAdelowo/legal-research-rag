@@ -54,16 +54,23 @@ dense index, plus the existing corpus and Python environment. The dense
 embeddings occupy about 684 MB as float32 in memory, alongside the corpus and
 model runtime. The legal index is absent locally.
 
-**Phi-3 with the quoted passage supplied.** The current CLI supports normal
-and gold-case-withheld conditions. A paired condition still needs implementation.
-Use the same generator revision, four-passage budget, query order and judges as
-v4. For queries with a located and date-eligible gold passage, compare normal
-retrieval with evidence that includes that passage. Keep the remaining slots
-filled from the same retrieved list and report how many queries are eligible,
-citation support, and abstention for both conditions on that subset. Phi-3
-weights take about 7.6 GB on disk and need about 8 GB of model memory alongside
-the roughly 2 GB corpus. The v4 generation step took about 110 minutes on a T4
-for two conditions.
+**Phi-3 with the quoted passage supplied.** The `gold_evidence=1` mode runs
+normal retrieval and gold-supplied evidence on the same eligible subset of the
+first 200 test queries. A query is eligible when its labeled gold paragraph is
+in the index and its case predates the query. If the normal selection lacks the
+gold passage, the experiment places a deterministic gold chunk first and fills
+the remaining slots from the same retrieved ranking. It records both the
+selected and eligible counts, citation support and abstention for each condition.
+The context stays capped at four passages. This comparison measures the effect
+of supplying and prioritizing the passage together.
+
+The Kaggle `evidence` plan runs both pending experiments with the pinned v4 Phi-3
+revision and judges. Phi-3 weights take about 7.6 GB on disk and need about 8 GB
+of model memory alongside the roughly 2 GB corpus. Together with the hybrid
+weights, allow at least 10.5 GB for model downloads, excluding the small judge,
+and budget about 25 GB of scratch space for models, data, environment and index.
+The v4 generation step took about 110 minutes on a T4 for two conditions, before
+the eligibility restriction used here. Both experiments remain pending GPU execution.
 
 Dense and hybrid variants of the chunking, decomposition, temporal and
 jurisdiction experiments also remain pending.

@@ -228,6 +228,7 @@ The plan is chosen when staging: `python kaggle/prepare.py ... --plan <name>` wr
 |---|---|
 | `encoders` (default) | the encoder comparison described above |
 | `followup` | the remaining GPU experiments that need no dense index: reranking and abstention with `BAAI/bge-reranker-v2-m3`, judge and citation-check validation with the large entailment model, and generation with `microsoft/Phi-3-mini-4k-instruct`. Steps are independent; a failed step is recorded in `provenance.json` and the rest still run |
+| `evidence` | BGE reranking over the legal hybrid (BM25 weight 0.5), and paired Phi-3 evaluation with normally retrieved and gold-supplied evidence |
 | `full` | `encoders`, then a wider set including a 7B generator that needs about 15 GB of weights and two GPUs |
 
 All models in these plans are pinned to a Hub revision in the code.

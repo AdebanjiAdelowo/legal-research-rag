@@ -99,8 +99,12 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--username", required=True, help="Kaggle username")
     parser.add_argument("--out", required=True, type=Path, help="staging folder outside the repo")
-    parser.add_argument("--plan", default="encoders", choices=("encoders", "followup", "full"),
-                        help="which experiments the run executes")  # fmt: skip
+    parser.add_argument(
+        "--plan",
+        default="encoders",
+        choices=("encoders", "followup", "full", "evidence"),
+        help="which experiments the run executes",
+    )
     args = parser.parse_args()
     staged = stage(args.out, args.username, plan=args.plan)
     size = (staged["source"] / BUNDLE).stat().st_size / 1e6

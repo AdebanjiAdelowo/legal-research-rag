@@ -156,7 +156,7 @@ def test_plan_names_and_expected_fingerprint_are_consistent():
     runner = load("run_gpu_experiments")
     from legalrag.index.dense import ENCODERS
 
-    assert set(runner.PLANS) == {"encoders", "full", "followup"}
+    assert set(runner.PLANS) == {"encoders", "full", "followup", "evidence"}
     for key in (runner.GENERAL, runner.LEGAL):
         spec = ENCODERS[key]
         assert len(spec.revision) == 40 and spec.max_tokens == 512
@@ -315,3 +315,18 @@ def test_validator_rejects_unexpected_files_and_tolerates_declared_failures(
     (folder / "legal-research-rag-export" / "corpus.jsonl").write_text("{}\n")
     problems, _, _ = validator.validate(folder)
     assert any("unexpected files" in p for p in problems)
+
+
+def test_evidence_plan_runs_generation_if_legal_index_fails(monkeypatch):
+    runner = load("run_gpu_experiments")
+    calls = {}
+
+    def fake(*args, name, check=True):
+        calls[name] = args
+        return int(name == "index-legal")
+
+    monkeypatch.setattr(runner, "legalrag", fake)
+    runner.plan_evidence()
+    assert list(calls) == ["index-bm25", "index-legal", "rag-gold-evidence"]
+    assert "gold_evidence=1" in calls["rag-gold-evidence"]
+    assert runner.FAILED == ["index-legal"]

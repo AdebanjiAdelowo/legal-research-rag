@@ -253,3 +253,25 @@ def test_difference_summary_counts_and_spread():
     assert (d["n"], d["legal_better"], d["tied"], d["general_better"]) == (4, 2, 1, 1)
     assert d["mean"] == 0.025 and d["quantiles"]["p50"] == 0.05
     assert difference_summary([], []) == {"n": 0}
+
+
+def test_gold_evidence_uses_same_eligible_queries_for_both_conditions(tmp_path, monkeypatch):
+    from dataclasses import replace
+
+    from legalrag.experiments import rag
+
+    bench = make_bench(tmp_path)
+    query = demo.queries()[4]
+    eligible = replace(query, text=demo.queries()[0].text)
+    ineligible = replace(query, query_id="too-early", date="1700-01-01")
+    monkeypatch.setattr(Bench, "load", lambda: bench)
+    monkeypatch.setattr(Bench, "queries", lambda *_: [eligible, ineligible])
+    result = rag.run(gold_evidence=1, evidence_k=1, filter_judge="lexical")
+    assert result["config"]["n_selected"] == 2
+    assert result["config"]["n_queries"] == 1
+    assert set(result["conditions"]) == {"normal", "gold_supplied"}
+    normal = result["conditions"]["normal"]["verification_off"]
+    supplied = result["conditions"]["gold_supplied"]["verification_off"]
+    assert normal["answers"] == supplied["answers"] == 1
+    assert normal["gold_passage_in_evidence"]["value"] == 0.0
+    assert supplied["gold_passage_in_evidence"]["value"] == 1.0
