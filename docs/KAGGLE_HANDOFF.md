@@ -3,22 +3,18 @@
 Where remote GPU work stands and exactly what the next session should do. Updated
 2026-12-07 (submission below); the rest of the file was last revised 2026-10-11 12:20 UTC.
 
-## Version 5 submitted
+## Version 5 completed and imported
 
-On 2026-12-08 Kaggle accepted notebook version 5 on a Tesla T4. The first
-status check returned `QUEUED`. The private source dataset was ready before
-submission. It carries commit `007b6196dc72033c335001476efc160f47976d99` and
-plan `evidence`. Kaggle reported 7.52 GPU hours remaining before submission.
+Kaggle accepted notebook version 5 on 2026-12-08. The Tesla T4 run
+evaluated commit `007b6196dc72033c335001476efc160f47976d99` with the
+`evidence` plan and completed in 14,491.4 seconds. All steps exited
+successfully. Both result JSON files and provenance were imported after
+the validator confirmed the corpus and benchmark fingerprint and found
+zero matches across 3,406 text-leak probes.
 
-Expected results are `rerank/rerank_hybrid-score-modernbert-legal_bge-reranker-v2-m3.json`
-and `rag/rag_phi3-mini-4k-gold-evidence.json`. Check the status before
-retrieving version 5. Once complete, download the explicit version into a
-fresh directory and validate before importing:
+Archive SHA-256:
+`8e94d80dd9b3268ed41305c1c87f6891073b6bcb27508b0b165509c610ce51e7`.
 
-```bash
-kaggle kernels output adebanjiadelowo/legal-research-rag-gpu/5 -p /private/tmp/legal-research-rag-output-v5 --page-size 200
-uv run --offline --locked --no-sync python kaggle/validate_export.py /private/tmp/legal-research-rag-output-v5
-```
 
 ## Submitted 2026-12-07 22:31 UTC: version 4 is queued
 

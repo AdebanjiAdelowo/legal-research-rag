@@ -119,6 +119,12 @@ laptop. Several results go against the usual expectation and are reported as mea
 14. **Phi-3 rarely produced a usable cited answer.** With normal BM25 retrieval,
     15% of queries had the quoted case in evidence and 6.5% had the quoted passage.
     Strict lexical verification left answers on about 1% of the 200 queries.
+15. **The legal hybrid also showed no clear gain from BGE reranking.** The
+    nDCG@10 difference was −0.0037 (paired 95% interval −0.0147 to +0.0070).
+16. **Supplying the gold passage rarely yielded a strictly verified Phi-3 answer.**
+    Across 197 paired queries, gold-passage coverage rose from 6.6% to 100%.
+    Strict verification left answers on two queries with normal retrieval and
+    three with the gold passage supplied.
 <!-- findings:end -->
 
 ## Architecture
@@ -246,7 +252,7 @@ All figures below are generated from the files under `results/` by
 | Checked end to end, not a measurement | One question answered on the full 4,940-opinion corpus with the default configuration: constraint parsing, date and binding-authority filters, evidence selection, extraction, citation checks and the report | `legalrag ask`, see [Usage](#usage) |
 | Measured on a Kaggle GPU | RQ2: the legal-domain encoder against its general-purpose parent, on the same passages, queries and labels as the local runs | Table below; Tesla T4, commit `9ecd6f7`, provenance under `results/encoders/kaggle_run_v2/` |
 | Measured on a Kaggle GPU | BGE reranking and abstention, large entailment judge and citation checker, and Phi-3 generation | Tesla T4, commit `18973fd`, provenance under `results/kaggle_runs/followup_18973fd0/` |
-| Pending | BGE reranking over the legal hybrid and Phi-3 with the quoted passage supplied | [Experiment status](docs/STATUS.md#pending) |
+| Measured on a Kaggle GPU | BGE reranking over the legal hybrid and Phi-3 with the quoted passage supplied | Tesla T4, commit `007b619`, provenance under `results/kaggle_runs/evidence_007b6196/` |
 
 <!-- results:start -->
 ### Retrieval: BM25, dense and hybrid (RQ1)
@@ -379,6 +385,20 @@ Device: mps. Depth chosen on 300 development queries from 20: nDCG@10 0.188, 50:
 | reranked vs first stage [mrr@10] | -0.029 [-0.039, -0.019], p < 0.001 |
 | reranked vs first stage [passage_hit@10] | -0.025 [-0.037, -0.014], p < 0.001 |
 
+| System | Recall@10 | MRR@10 | nDCG@10 | Passage hit@10 | Added latency per query |
+|---|---|---|---|---|---|
+| First stage: Hybrid, score fusion: BM25 + modernbert-legal | 0.333 [0.311, 0.353] | 0.145 [0.133, 0.157] | 0.189 [0.175, 0.202] | 0.140 [0.124, 0.156] | n/a |
+| + BAAI/bge-reranker-v2-m3 on top 100 | 0.331 [0.310, 0.352] | 0.141 [0.128, 0.153] | 0.185 [0.172, 0.199] | 0.125 [0.111, 0.140] | 1962 ms |
+
+Device: cuda. First stage alone on the development queries: nDCG@10 0.200. Depth chosen on 300 development queries from 20: nDCG@10 0.211, 50: nDCG@10 0.207, 100: nDCG@10 0.218. Share of queries whose case is within the reranked passages: 0.628.
+
+| Comparison | Difference |
+|---|---|
+| reranked vs first stage [ndcg@10] | -0.004 [-0.015, +0.007], p = 1.000 |
+| reranked vs first stage [recall@10] | -0.002 [-0.019, +0.016], p = 1.000 |
+| reranked vs first stage [mrr@10] | -0.004 [-0.015, +0.007], p = 1.000 |
+| reranked vs first stage [passage_hit@10] | -0.015 [-0.030, +0.000], p = 0.224 |
+
 ### Fixed-size against section-aware chunking
 
 | Scheme | Passages | Words in top 10 | nDCG@10 | Recall@10 | Passage hit@10 | Passage hits per 1,000 words read |
@@ -484,6 +504,18 @@ Under the wrong-circuit filter the best retrieval score separates matched from m
 | Cites the quoted passage | 0.09 [0.06, 0.13] | 0.09 [0.06, 0.13] | 0.00 [0.00, 0.01] | 0.00 [0.00, 0.01] |
 
 Extractive statements are sentences copied from the passage they cite, so their true citation precision is 1. The figure shown is the share the entailment judge confirmed, which measures the judge. Strict filtering with the lexical judge removes nothing from verbatim text, so the columns match.
+
+**Generator `llm:microsoft/Phi-3-mini-4k-instruct@f39ac1d28e92`**, retrieval bm25, 197 test queries, 4 evidence passages. Support judged by `nli:cross-encoder/nli-deberta-v3-xsmall`; strict filter uses `lexical-containment`. Generation: 16361 ms median.
+
+| Measure | normal, verification off | normal, verification strict | gold_supplied, verification off | gold_supplied, verification strict |
+|---|---|---|---|---|
+| Abstained | 0.01 [0.00, 0.03] | 0.99 [0.96, 1.00] | 0.00 [0.00, 0.02] | 0.98 [0.96, 0.99] |
+| Citation precision | 0.25 [0.00, 0.43] | 0.75 [0.00, 1.00] | 0.40 [0.00, 1.00] | 0.44 [0.00, 1.00] |
+| Citation recall | 0.01 [0.00, 0.02] | 0.75 [0.00, 1.00] | 0.01 [0.00, 0.02] | 0.44 [0.00, 1.00] |
+| Unsupported-claim rate | 0.99 [0.98, 1.00] | 0.25 [0.00, 1.00] | 0.99 [0.98, 1.00] | 0.56 [0.00, 1.00] |
+| Answers with a hallucinated citation | 0.19 [0.14, 0.25] | 0.00 [0.00, 0.66] | 0.16 [0.12, 0.22] | 0.00 [0.00, 0.56] |
+| Cites the quoted case | 0.01 [0.00, 0.03] | 0.00 [0.00, 0.66] | 0.02 [0.01, 0.04] | 1.00 [0.44, 1.00] |
+| Cites the quoted passage | 0.00 [0.00, 0.02] | 0.00 [0.00, 0.66] | 0.02 [0.01, 0.04] | 1.00 [0.44, 1.00] |
 
 **Generator `llm:microsoft/Phi-3-mini-4k-instruct@f39ac1d28e92`**, retrieval bm25, 200 test queries, 4 evidence passages. Support judged by `nli:cross-encoder/nli-deberta-v3-xsmall`; strict filter uses `lexical-containment`. Generation: 16221 ms median.
 

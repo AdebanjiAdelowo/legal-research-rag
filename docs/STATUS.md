@@ -1,7 +1,7 @@
 # Experiment status
 
 Which experiments have result files, which do not, and the exact command for each
-that does not. Updated 2026-12-08. Corpus version `c1b900e309df`.
+that does not. Updated 2026-12-09. Corpus version `c1b900e309df`.
 
 ## Run, with results under `results/`
 
@@ -32,7 +32,11 @@ probes with zero matches. The five JSON results are listed in the [Kaggle
 handoff](KAGGLE_HANDOFF.md#the-follow-up-run-version-4). The imported provenance
 is under `results/kaggle_runs/followup_18973fd0/`.
 
-## Pending
+## Kaggle v5 results
+
+Both experiments completed in 4 hours and 2 minutes at `007b619`. The
+validated results and provenance are under `results/` and
+`results/kaggle_runs/evidence_007b6196/`.
 
 **BGE reranking over the legal hybrid.** Use the RQ2 legal encoder and its
 development-selected BM25 weight of 0.5. The rerank experiment selects depth on
@@ -64,13 +68,15 @@ selected and eligible counts, citation support and abstention for each condition
 The context stays capped at four passages. This comparison measures the effect
 of supplying and prioritizing the passage together.
 
-The Kaggle `evidence` plan runs both pending experiments with the pinned v4 Phi-3
+The Kaggle `evidence` plan ran both experiments with the pinned v4 Phi-3
 revision and judges. Phi-3 weights take about 7.6 GB on disk and need about 8 GB
 of model memory alongside the roughly 2 GB corpus. Together with the hybrid
 weights, allow at least 10.5 GB for model downloads, excluding the small judge,
 and budget about 25 GB of scratch space for models, data, environment and index.
 The v4 generation step took about 110 minutes on a T4 for two conditions, before
-the eligibility restriction used here. Both experiments remain pending GPU execution.
+the eligibility restriction used here.
+
+## Pending
 
 Dense and hybrid variants of the chunking, decomposition, temporal and
 jurisdiction experiments also remain pending.

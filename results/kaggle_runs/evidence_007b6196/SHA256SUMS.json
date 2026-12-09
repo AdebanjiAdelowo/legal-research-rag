@@ -1,0 +1,18 @@
+{
+  "commit_evaluated": "007b6196dc72033c335001476efc160f47976d99",
+  "plan": "evidence",
+  "failed_steps": [],
+  "export_archive_sha256": "8e94d80dd9b3268ed41305c1c87f6891073b6bcb27508b0b165509c610ce51e7",
+  "results": {
+    "results/rag/rag_phi3-mini-4k-gold-evidence.json": "9b9c3d4abb30bf738b0064a1ab02c63f486d139254a2e9529d7a9812d15703d2",
+    "results/rerank/rerank_hybrid-score-modernbert-legal_bge-reranker-v2-m3.json": "d70c4de0381d9291cc36ab4e0886201b0d0f6df846e2fea949b65505bed2616d"
+  },
+  "provenance_files": {
+    "fingerprint.json": "94cce4125f46f32d1ee836647b6e0f8015a12ac0d4c16cf369c10f74dae227e1",
+    "indexes/bm25.json": "f3ad933c553b2982508e6170011d8ea6bc6becd0067e1a071acc5fabf84695e1",
+    "indexes/dense-modernbert-legal.json": "ecc9f0590a449a034c049c01e48ed19158cd2346721608f70735f4ebad8b227e",
+    "manifest.json": "d62d2a0cac4f37513bab206d13a237f14ea35f8cd4996b144f690178cf4869a3",
+    "provenance.json": "dee1f43252f94a4679e1e01fd24a80624dfceab0df34c4156bfd80478b0428cb",
+    "requirements-frozen.txt": "6be591973c8e042c3588c940ebcd73b496c6e150f69451c0d637dd5154b6552f"
+  }
+}

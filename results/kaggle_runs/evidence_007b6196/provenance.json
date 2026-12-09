@@ -1,0 +1,71 @@
+{
+  "plan": "evidence",
+  "source": "bundle",
+  "commit": "007b6196dc72033c335001476efc160f47976d99",
+  "runner_sha256": "fc30909fc067ac21fe25b9c21df3a53da98bacba3dc6b2a3bdb75a9a8c258c53",
+  "machine": {
+    "work_directory": "/tmp/legalrag",
+    "free_disk_gb": 2698.4,
+    "memory_limit_gb": 27,
+    "gpu": "Tesla T4",
+    "gpu_memory_gb": 15.0,
+    "driver": "580.178.04",
+    "gpu_count": 2
+  },
+  "torch": "2.14.1+cu130 13.0 True",
+  "uv_lock_sha256": "c4985ebc054cc34f2ed1abc72b245f13f907b7ae9be4a6361290600e874eb0dc",
+  "data_source": "rebuilt from the pinned LePaRD revision and the Caselaw Access Project",
+  "steps": [
+    {
+      "step": "install-uv",
+      "seconds": 6.7,
+      "exit": 0
+    },
+    {
+      "step": "uv-sync",
+      "seconds": 75.3,
+      "exit": 0
+    },
+    {
+      "step": "fetch",
+      "seconds": 147.4,
+      "exit": 0
+    },
+    {
+      "step": "build",
+      "seconds": 322.0,
+      "exit": 0
+    },
+    {
+      "step": "fingerprint",
+      "seconds": 5.0,
+      "exit": 0
+    },
+    {
+      "step": "index-bm25",
+      "seconds": 54.2,
+      "exit": 0
+    },
+    {
+      "step": "index-legal",
+      "seconds": 2128.7,
+      "exit": 0
+    },
+    {
+      "step": "rerank-legal-hybrid",
+      "seconds": 5038.6,
+      "exit": 0
+    },
+    {
+      "step": "rag-gold-evidence",
+      "seconds": 6708.4,
+      "exit": 0
+    }
+  ],
+  "failed_steps": [],
+  "total_seconds": 14491.4,
+  "kaggle": {
+    "KAGGLE_KERNEL_INTEGRATIONS": "",
+    "KAGGLE_KERNEL_RUN_TYPE": "Batch"
+  }
+}

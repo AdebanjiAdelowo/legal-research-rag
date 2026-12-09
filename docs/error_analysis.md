@@ -455,5 +455,16 @@ For Phi-3, normal BM25 retrieval supplied the quoted case for 30 of 200 queries
 and the quoted passage for 13. With verification off, 19% of answered queries
 had a hallucinated citation. Strict lexical verification abstained on about
 99% of queries, leaving very few answers for estimating citation precision.
-A paired gold-passage condition would measure how much answer quality improves
-when the generator receives the evidence used by the benchmark.
+
+## Kaggle v5 follow-up
+
+With the legal hybrid as the first stage, the reranked depth contained
+the quoted case for 62.85% of test queries. BGE changed nDCG@10 by −0.0037
+(paired 95% interval −0.0147 to +0.0070).
+
+On the 197 date-eligible queries, supplying the gold passage raised passage
+coverage from 6.6% to 100%. The unsupported-claim rate with verification off
+was 99.48% with normal retrieval and 99.32% with the passage supplied, as judged
+by the same entailment model. Strict lexical verification left two and three
+answers respectively. Precision among these remaining answers has a small
+denominator.
