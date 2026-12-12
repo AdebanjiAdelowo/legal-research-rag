@@ -192,10 +192,16 @@ opinion more often through some passage, not the passage the court quoted.
 on 1,405 of 2,000 queries (mostly both at zero); the legal encoder is better on 344 and
 worse on 251. On Recall@10 it wins 179 and loses 104.
 
-**Exposure is a live alternative explanation.** The legal model was fine-tuned on
-synthetic queries over U.S. opinions, which may include these. A test on opinions
-decided after its training data was assembled would separate memorisation from
-adaptation; the corpus here ends in 2016 and cannot provide one.
+**Exposure to the test opinions does not explain it**
+(`results/encoders/training_exposure.json`). The fine-tuning set is public and small:
+3,317 passages. Matching each passage to the corpus by shared eight-word sequences finds
+one opinion that contains a whole training passage (*United States v. O'Brien*) and two
+more that contain at least half of one, out of 4,940. Without the 7 test queries that
+overlap the set on either side, the dense gain is +0.016 nDCG@10 (95% interval 0.007 to
+0.026), as before. A far looser rule, sharing a tenth of a passage, also removes
+opinions that merely share boilerplate or a quotation; on the 1,581 queries left the
+gain is +0.017. The check covers the fine-tune only. Whatever case law the common parent
+saw in pretraining is shared by both encoders.
 
 Cost was equal: 43 minutes to encode 222,520 passages at 86 passages per second,
 1.9 GB of GPU memory at batch size 128, and 373 passages (0.17%) cut at the 512-token

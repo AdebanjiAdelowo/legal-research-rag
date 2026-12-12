@@ -22,6 +22,7 @@ that does not. Updated 2026-12-12. Corpus version `c1b900e309df`.
 | Error analysis | `analysis/error_analysis_bm25.json` | BM25 |
 | Latency and resources | `systems/systems_bm25+bge-small+minilm-l6.json` | Apple M3 Pro |
 | RQ2: legal against general encoder | `encoders/encoders_modernbert-general_vs_modernbert-legal.json`, per-query values beside it, provenance in `encoders/kaggle_run_v2/` | Kaggle Tesla T4, private kernel `adebanjiadelowo/legal-research-rag-gpu` version 2, commit `9ecd6f7`; fingerprint matched; 105 minutes |
+| RQ2 control: exposure of the legal encoder to the test opinions | `encoders/training_exposure.json` | Local, CPU, from the saved per-query values; 3,317 public fine-tuning passages matched to 4,940 opinions |
 | Container image | none (manual check) | Built locally with Docker 29.8: 589 MB, non-root user, health check passes; `/health`, `/answer`, `/report` and `/citations/validate` answered on the synthetic corpus |
 
 ## Kaggle v4 results

@@ -159,5 +159,6 @@ SHA-256 `23ac7895694576d7cae611891541f23555832d1aae35864feef09f5b313f8394`).
 
 1. Dense and hybrid retrieval in the chunking, decomposition, temporal and
    jurisdiction experiments, which use BM25 only.
-2. A test of the legal encoder on opinions outside its training data, to separate
-   exposure from domain adaptation. This needs a newer corpus than the one here.
+
+The test of the legal encoder outside its training data was done locally on 2026-12-12
+(`legalrag experiment exposure`) and needed neither a GPU nor a newer corpus.

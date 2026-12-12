@@ -107,8 +107,9 @@ laptop. Several results go against the usual expectation and are reported as mea
     0.007 to 0.025) and Recall@100 0.733 against 0.679. Fused with BM25 the two were
     indistinguishable (0.189 against 0.186). The legal encoder alone did not beat BM25
     (0.172 against 0.176), and it did not find the quoted paragraph more often than the
-    general one. Its training data may include opinions in this corpus, so part of the
-    dense gain may be exposure and not domain adaptation.
+    general one. Exposure does not explain the dense gain: only 3 of the 4,940 opinions
+    overlap the fine-tuning set by half a passage or more, and without the affected
+    queries the gain is the same (+0.016).
 12. **BGE reranking added about one second per query on a T4.** BM25 nDCG@10
     rose from 0.1763 to 0.1802, with a paired 95% interval of −0.0063 to +0.0141
     for the difference. Its top-score abstention signal still had AUROC 0.509
@@ -339,7 +340,13 @@ Paired differences in nDCG@10 unless marked (Holm-adjusted):
 
 Peak GPU memory for query encoding is measured without unloading the encoder evaluated before it, so the second figure includes the first model.
 
-The legal model was fine-tuned on synthetic queries over U.S. court opinions that may include opinions in this corpus, so a difference in its favour can reflect exposure to the documents as well as domain adaptation.
+**Training exposure.** The legal model was fine-tuned on 3,317 public passages. 3 of the 4,940 opinions here contain at least half of one of them. Legal minus general, nDCG@10, without the queries whose quoted case or own text overlaps the training set:
+
+| Queries kept | n | Dense | Hybrid |
+|---|---|---|---|
+| all | 2,000 | +0.016 [+0.007, +0.025], p = 0.002 | +0.003 [-0.003, +0.009], p = 0.467 |
+| none sharing 50% of a training passage | 1,993 | +0.016 [+0.007, +0.025], p = 0.002 | +0.003 [-0.004, +0.009], p = 0.481 |
+| none sharing 10% of a training passage | 1,581 | +0.017 [+0.006, +0.027], p = 0.005 | +0.003 [-0.005, +0.010], p = 0.847 |
 
 ### Cross-encoder reranking (RQ3)
 
@@ -401,6 +408,8 @@ Device: cuda. First stage alone on the development queries: nDCG@10 0.200. Depth
 
 ### Fixed-size against section-aware chunking
 
+**Retriever: BM25**
+
 | Scheme | Passages | Words in top 10 | nDCG@10 | Recall@10 | Passage hit@10 | Passage hits per 1,000 words read |
 |---|---|---|---|---|---|---|
 | section220 | 222,520 | 1662 | 0.173 [0.161, 0.186] | 0.302 [0.282, 0.323] | 0.126 [0.112, 0.141] | 0.0761 |
@@ -421,6 +430,8 @@ Device: cuda. First stage alone on the development queries: nDCG@10 0.200. Depth
 | section220 vs fixed170 [passage_mrr@10] | -0.016 [-0.022, -0.009], p = 0.001 |
 
 ### Query decomposition (RQ5)
+
+**Retriever: BM25**
 
 **Multi-issue queries** (n = 600):
 
@@ -457,6 +468,8 @@ Device: cuda. First stage alone on the development queries: nDCG@10 0.200. Depth
 
 ### Time: future-case leakage and outdated authority (RQ6)
 
+**Retriever: BM25**
+
 | Queries | Corpus decided before the query | Recall@10 with as-of filter | Recall@10 without | Top-10 results from the query's future | Top result from the future |
 |---|---|---|---|---|---|
 | history (1975 to 1999), n = 800 | 49% | 0.466 | 0.335 | 0.522 [0.506, 0.540] | 0.489 [0.454, 0.524] |
@@ -465,6 +478,8 @@ Device: cuda. First stage alone on the development queries: nDCG@10 0.200. Depth
 **Outdated authority.** Of 2,000 test queries, 1.3% had in their top 10 a case that the treatment table records as overruled or abrogated before the query date, and 0.6% a case overruled only afterwards. The table covers 9 corpus cases, so these are lower bounds. In 12 queries the case the court itself quoted had already received negative treatment.
 
 ### Jurisdiction (RQ6)
+
+**Retriever: BM25**
 
 For 94.2% of test queries the case the court quoted was binding on that court (a Supreme Court decision or one of its own circuit).
 
@@ -810,6 +825,7 @@ With both dense indexes present, the experiment itself is:
 ```bash
 legalrag fingerprint --check kaggle/expected_fingerprint.json
 legalrag experiment encoders general=modernbert-general legal=modernbert-legal k1=1.6 b=0.75
+legalrag experiment exposure   # needs the fine-tuning set, see data/README.md
 ```
 
 ## Tests

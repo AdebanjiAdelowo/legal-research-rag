@@ -1,0 +1,634 @@
+{
+  "created": "2026-12-12T20:38:51+0100",
+  "config": {
+    "experiment": "exposure",
+    "dataset": "freelawproject/opinions-synthetic-query-512",
+    "dataset_revision": "80c86c7bc48be0958497bcd8830145cf1f6bde1a",
+    "shingle_words": 8,
+    "per_query_source": "encoders/encoders_modernbert-general_vs_modernbert-legal_per_query.json",
+    "per_query_commit": "9ecd6f70f4f1b9e9bb6b69e209e45235537acd73"
+  },
+  "corpus_version": "c1b900e309df",
+  "git": {
+    "commit": "fe257c12fee3a23333a8d9e8f06ec8efb3bb0127",
+    "dirty_paths": [
+      "results/encoders/training_exposure.json"
+    ]
+  },
+  "versions": {
+    "python": "3.12.2",
+    "numpy": "2.5.3",
+    "scipy": "1.18.1",
+    "torch": "2.14.1",
+    "sentence-transformers": "6.1.0",
+    "transformers": "5.19.0"
+  },
+  "device": {
+    "platform": "macOS-26.7.3-arm64-arm-64bit",
+    "machine": "arm64",
+    "device": "mps"
+  },
+  "training_set": {
+    "train": {
+      "passages": 2828,
+      "opinions": 315
+    },
+    "dev": {
+      "passages": 489,
+      "opinions": 93
+    }
+  },
+  "corpus_opinions": 4940,
+  "quoted_cases": 1288,
+  "all_queries": {
+    "n": 2000,
+    "systems": {
+      "dense-modernbert-general": {
+        "ndcg@10": {
+          "mean": 0.1555,
+          "ci_low": 0.143,
+          "ci_high": 0.1689,
+          "n": 2000
+        },
+        "recall@10": {
+          "mean": 0.2745,
+          "ci_low": 0.255,
+          "ci_high": 0.295,
+          "n": 2000
+        },
+        "recall@100": {
+          "mean": 0.679,
+          "ci_low": 0.658,
+          "ci_high": 0.7,
+          "n": 2000
+        },
+        "passage_hit@10": {
+          "mean": 0.1078,
+          "ci_low": 0.0948,
+          "ci_high": 0.1219,
+          "n": 1994
+        }
+      },
+      "dense-modernbert-legal": {
+        "ndcg@10": {
+          "mean": 0.1716,
+          "ci_low": 0.1586,
+          "ci_high": 0.1846,
+          "n": 2000
+        },
+        "recall@10": {
+          "mean": 0.312,
+          "ci_low": 0.2925,
+          "ci_high": 0.333,
+          "n": 2000
+        },
+        "recall@100": {
+          "mean": 0.733,
+          "ci_low": 0.714,
+          "ci_high": 0.753,
+          "n": 2000
+        },
+        "passage_hit@10": {
+          "mean": 0.1103,
+          "ci_low": 0.0978,
+          "ci_high": 0.1244,
+          "n": 1994
+        }
+      },
+      "hybrid-modernbert-general": {
+        "ndcg@10": {
+          "mean": 0.1861,
+          "ci_low": 0.1721,
+          "ci_high": 0.2001,
+          "n": 2000
+        },
+        "recall@10": {
+          "mean": 0.32,
+          "ci_low": 0.299,
+          "ci_high": 0.341,
+          "n": 2000
+        },
+        "recall@100": {
+          "mean": 0.715,
+          "ci_low": 0.6955,
+          "ci_high": 0.7345,
+          "n": 2000
+        },
+        "passage_hit@10": {
+          "mean": 0.1454,
+          "ci_low": 0.1294,
+          "ci_high": 0.1615,
+          "n": 1994
+        }
+      },
+      "hybrid-modernbert-legal": {
+        "ndcg@10": {
+          "mean": 0.1888,
+          "ci_low": 0.1753,
+          "ci_high": 0.2023,
+          "n": 2000
+        },
+        "recall@10": {
+          "mean": 0.3325,
+          "ci_low": 0.3115,
+          "ci_high": 0.353,
+          "n": 2000
+        },
+        "recall@100": {
+          "mean": 0.7285,
+          "ci_low": 0.709,
+          "ci_high": 0.7475,
+          "n": 2000
+        },
+        "passage_hit@10": {
+          "mean": 0.1399,
+          "ci_low": 0.1244,
+          "ci_high": 0.156,
+          "n": 1994
+        }
+      }
+    },
+    "comparisons": {
+      "dense": {
+        "legal minus general [ndcg@10]": {
+          "metric": "ndcg@10",
+          "diff": 0.0161,
+          "ci_low": 0.0068,
+          "ci_high": 0.0254,
+          "p": 0.0011,
+          "n": 2000,
+          "p_holm": 0.0022
+        },
+        "legal minus general [recall@10]": {
+          "metric": "recall@10",
+          "diff": 0.0375,
+          "ci_low": 0.021,
+          "ci_high": 0.054,
+          "p": 0.0001,
+          "n": 2000,
+          "p_holm": 0.0004
+        },
+        "legal minus general [recall@100]": {
+          "metric": "recall@100",
+          "diff": 0.054,
+          "ci_low": 0.037,
+          "ci_high": 0.0705,
+          "p": 0.0001,
+          "n": 2000,
+          "p_holm": 0.0004
+        },
+        "legal minus general [passage_hit@10]": {
+          "metric": "passage_hit@10",
+          "diff": 0.0025,
+          "ci_low": -0.0085,
+          "ci_high": 0.0145,
+          "p": 0.72563,
+          "n": 1994,
+          "p_holm": 0.72563
+        }
+      },
+      "hybrid": {
+        "legal minus general [ndcg@10]": {
+          "metric": "ndcg@10",
+          "diff": 0.0027,
+          "ci_low": -0.0033,
+          "ci_high": 0.0093,
+          "p": 0.40126,
+          "n": 2000,
+          "p_holm": 0.46716
+        },
+        "legal minus general [recall@10]": {
+          "metric": "recall@10",
+          "diff": 0.0125,
+          "ci_low": -0.0,
+          "ci_high": 0.0255,
+          "p": 0.05919,
+          "n": 2000,
+          "p_holm": 0.17757
+        },
+        "legal minus general [recall@100]": {
+          "metric": "recall@100",
+          "diff": 0.0135,
+          "ci_low": 0.002,
+          "ci_high": 0.0255,
+          "p": 0.0304,
+          "n": 2000,
+          "p_holm": 0.1216
+        },
+        "legal minus general [passage_hit@10]": {
+          "metric": "passage_hit@10",
+          "diff": -0.0055,
+          "ci_low": -0.0135,
+          "ci_high": 0.003,
+          "p": 0.23358,
+          "n": 1994,
+          "p_holm": 0.46716
+        }
+      }
+    }
+  },
+  "exposure": {
+    "threshold": {
+      "minimum_shared": 0.5,
+      "corpus_opinions_exposed": 3,
+      "quoted_cases_exposed": 2,
+      "query_texts_exposed": 5,
+      "unexposed_queries": {
+        "n": 1993,
+        "systems": {
+          "dense-modernbert-general": {
+            "ndcg@10": {
+              "mean": 0.1552,
+              "ci_low": 0.1428,
+              "ci_high": 0.1684,
+              "n": 1993
+            },
+            "recall@10": {
+              "mean": 0.274,
+              "ci_low": 0.2549,
+              "ci_high": 0.2935,
+              "n": 1993
+            },
+            "recall@100": {
+              "mean": 0.6784,
+              "ci_low": 0.6573,
+              "ci_high": 0.6984,
+              "n": 1993
+            },
+            "passage_hit@10": {
+              "mean": 0.1077,
+              "ci_low": 0.0946,
+              "ci_high": 0.1213,
+              "n": 1987
+            }
+          },
+          "dense-modernbert-legal": {
+            "ndcg@10": {
+              "mean": 0.1712,
+              "ci_low": 0.1593,
+              "ci_high": 0.1837,
+              "n": 1993
+            },
+            "recall@10": {
+              "mean": 0.3111,
+              "ci_low": 0.2915,
+              "ci_high": 0.3312,
+              "n": 1993
+            },
+            "recall@100": {
+              "mean": 0.7331,
+              "ci_low": 0.7135,
+              "ci_high": 0.7526,
+              "n": 1993
+            },
+            "passage_hit@10": {
+              "mean": 0.1102,
+              "ci_low": 0.0966,
+              "ci_high": 0.1238,
+              "n": 1987
+            }
+          },
+          "hybrid-modernbert-general": {
+            "ndcg@10": {
+              "mean": 0.1855,
+              "ci_low": 0.1719,
+              "ci_high": 0.1991,
+              "n": 1993
+            },
+            "recall@10": {
+              "mean": 0.3196,
+              "ci_low": 0.2985,
+              "ci_high": 0.3397,
+              "n": 1993
+            },
+            "recall@100": {
+              "mean": 0.7145,
+              "ci_low": 0.6949,
+              "ci_high": 0.7341,
+              "n": 1993
+            },
+            "passage_hit@10": {
+              "mean": 0.1454,
+              "ci_low": 0.1303,
+              "ci_high": 0.1621,
+              "n": 1987
+            }
+          },
+          "hybrid-modernbert-legal": {
+            "ndcg@10": {
+              "mean": 0.1883,
+              "ci_low": 0.1752,
+              "ci_high": 0.2021,
+              "n": 1993
+            },
+            "recall@10": {
+              "mean": 0.3317,
+              "ci_low": 0.3111,
+              "ci_high": 0.3522,
+              "n": 1993
+            },
+            "recall@100": {
+              "mean": 0.728,
+              "ci_low": 0.7085,
+              "ci_high": 0.7481,
+              "n": 1993
+            },
+            "passage_hit@10": {
+              "mean": 0.1399,
+              "ci_low": 0.1248,
+              "ci_high": 0.1555,
+              "n": 1987
+            }
+          }
+        },
+        "comparisons": {
+          "dense": {
+            "legal minus general [ndcg@10]": {
+              "metric": "ndcg@10",
+              "diff": 0.016,
+              "ci_low": 0.0067,
+              "ci_high": 0.0255,
+              "p": 0.001,
+              "n": 1993,
+              "p_holm": 0.002
+            },
+            "legal minus general [recall@10]": {
+              "metric": "recall@10",
+              "diff": 0.0371,
+              "ci_low": 0.0216,
+              "ci_high": 0.0537,
+              "p": 0.0001,
+              "n": 1993,
+              "p_holm": 0.0004
+            },
+            "legal minus general [recall@100]": {
+              "metric": "recall@100",
+              "diff": 0.0547,
+              "ci_low": 0.0386,
+              "ci_high": 0.0712,
+              "p": 0.0001,
+              "n": 1993,
+              "p_holm": 0.0004
+            },
+            "legal minus general [passage_hit@10]": {
+              "metric": "passage_hit@10",
+              "diff": 0.0025,
+              "ci_low": -0.0091,
+              "ci_high": 0.0136,
+              "p": 0.72953,
+              "n": 1987,
+              "p_holm": 0.72953
+            }
+          },
+          "hybrid": {
+            "legal minus general [ndcg@10]": {
+              "metric": "ndcg@10",
+              "diff": 0.0028,
+              "ci_low": -0.0039,
+              "ci_high": 0.0091,
+              "p": 0.39226,
+              "n": 1993,
+              "p_holm": 0.48096
+            },
+            "legal minus general [recall@10]": {
+              "metric": "recall@10",
+              "diff": 0.012,
+              "ci_low": -0.0005,
+              "ci_high": 0.0241,
+              "p": 0.06879,
+              "n": 1993,
+              "p_holm": 0.20637
+            },
+            "legal minus general [recall@100]": {
+              "metric": "recall@100",
+              "diff": 0.0135,
+              "ci_low": 0.0015,
+              "ci_high": 0.0251,
+              "p": 0.0297,
+              "n": 1993,
+              "p_holm": 0.1188
+            },
+            "legal minus general [passage_hit@10]": {
+              "metric": "passage_hit@10",
+              "diff": -0.0055,
+              "ci_low": -0.0136,
+              "ci_high": 0.0025,
+              "p": 0.24048,
+              "n": 1987,
+              "p_holm": 0.48096
+            }
+          }
+        }
+      },
+      "exposed_queries_n": 7
+    },
+    "sensitive": {
+      "minimum_shared": 0.1,
+      "corpus_opinions_exposed": 720,
+      "quoted_cases_exposed": 202,
+      "query_texts_exposed": 69,
+      "unexposed_queries": {
+        "n": 1581,
+        "systems": {
+          "dense-modernbert-general": {
+            "ndcg@10": {
+              "mean": 0.1652,
+              "ci_low": 0.1513,
+              "ci_high": 0.1807,
+              "n": 1581
+            },
+            "recall@10": {
+              "mean": 0.2941,
+              "ci_low": 0.272,
+              "ci_high": 0.3175,
+              "n": 1581
+            },
+            "recall@100": {
+              "mean": 0.6863,
+              "ci_low": 0.6629,
+              "ci_high": 0.709,
+              "n": 1581
+            },
+            "passage_hit@10": {
+              "mean": 0.116,
+              "ci_low": 0.1008,
+              "ci_high": 0.1331,
+              "n": 1578
+            }
+          },
+          "dense-modernbert-legal": {
+            "ndcg@10": {
+              "mean": 0.1818,
+              "ci_low": 0.1671,
+              "ci_high": 0.196,
+              "n": 1581
+            },
+            "recall@10": {
+              "mean": 0.3314,
+              "ci_low": 0.3074,
+              "ci_high": 0.3542,
+              "n": 1581
+            },
+            "recall@100": {
+              "mean": 0.7476,
+              "ci_low": 0.7255,
+              "ci_high": 0.7691,
+              "n": 1581
+            },
+            "passage_hit@10": {
+              "mean": 0.121,
+              "ci_low": 0.1058,
+              "ci_high": 0.1381,
+              "n": 1578
+            }
+          },
+          "hybrid-modernbert-general": {
+            "ndcg@10": {
+              "mean": 0.1943,
+              "ci_low": 0.1791,
+              "ci_high": 0.2097,
+              "n": 1581
+            },
+            "recall@10": {
+              "mean": 0.3365,
+              "ci_low": 0.3131,
+              "ci_high": 0.3605,
+              "n": 1581
+            },
+            "recall@100": {
+              "mean": 0.7204,
+              "ci_low": 0.6983,
+              "ci_high": 0.7426,
+              "n": 1581
+            },
+            "passage_hit@10": {
+              "mean": 0.154,
+              "ci_low": 0.1362,
+              "ci_high": 0.1724,
+              "n": 1578
+            }
+          },
+          "hybrid-modernbert-legal": {
+            "ndcg@10": {
+              "mean": 0.1972,
+              "ci_low": 0.182,
+              "ci_high": 0.2125,
+              "n": 1581
+            },
+            "recall@10": {
+              "mean": 0.3454,
+              "ci_low": 0.3219,
+              "ci_high": 0.3694,
+              "n": 1581
+            },
+            "recall@100": {
+              "mean": 0.7381,
+              "ci_low": 0.716,
+              "ci_high": 0.7596,
+              "n": 1581
+            },
+            "passage_hit@10": {
+              "mean": 0.1521,
+              "ci_low": 0.135,
+              "ci_high": 0.1705,
+              "n": 1578
+            }
+          }
+        },
+        "comparisons": {
+          "dense": {
+            "legal minus general [ndcg@10]": {
+              "metric": "ndcg@10",
+              "diff": 0.0166,
+              "ci_low": 0.0063,
+              "ci_high": 0.0266,
+              "p": 0.0023,
+              "n": 1581,
+              "p_holm": 0.0046
+            },
+            "legal minus general [recall@10]": {
+              "metric": "recall@10",
+              "diff": 0.0373,
+              "ci_low": 0.019,
+              "ci_high": 0.055,
+              "p": 0.0002,
+              "n": 1581,
+              "p_holm": 0.0006
+            },
+            "legal minus general [recall@100]": {
+              "metric": "recall@100",
+              "diff": 0.0614,
+              "ci_low": 0.0436,
+              "ci_high": 0.0803,
+              "p": 0.0001,
+              "n": 1581,
+              "p_holm": 0.0004
+            },
+            "legal minus general [passage_hit@10]": {
+              "metric": "passage_hit@10",
+              "diff": 0.0051,
+              "ci_low": -0.0082,
+              "ci_high": 0.0184,
+              "p": 0.50645,
+              "n": 1578,
+              "p_holm": 0.50645
+            }
+          },
+          "hybrid": {
+            "legal minus general [ndcg@10]": {
+              "metric": "ndcg@10",
+              "diff": 0.0029,
+              "ci_low": -0.0046,
+              "ci_high": 0.0101,
+              "p": 0.42326,
+              "n": 1581,
+              "p_holm": 0.84652
+            },
+            "legal minus general [recall@10]": {
+              "metric": "recall@10",
+              "diff": 0.0089,
+              "ci_low": -0.0051,
+              "ci_high": 0.0228,
+              "p": 0.24328,
+              "n": 1581,
+              "p_holm": 0.72984
+            },
+            "legal minus general [recall@100]": {
+              "metric": "recall@100",
+              "diff": 0.0177,
+              "ci_low": 0.0044,
+              "ci_high": 0.0323,
+              "p": 0.0137,
+              "n": 1581,
+              "p_holm": 0.0548
+            },
+            "legal minus general [passage_hit@10]": {
+              "metric": "passage_hit@10",
+              "diff": -0.0019,
+              "ci_low": -0.0114,
+              "ci_high": 0.007,
+              "p": 0.79062,
+              "n": 1578,
+              "p_holm": 0.84652
+            }
+          }
+        }
+      },
+      "exposed_queries_n": 419
+    }
+  },
+  "exposed_opinions": [
+    {
+      "case_id": "cap:1767540",
+      "shared": 1.0
+    },
+    {
+      "case_id": "cap:12031203",
+      "shared": 0.57
+    },
+    {
+      "case_id": "cap:1738102",
+      "shared": 0.514
+    }
+  ]
+}
