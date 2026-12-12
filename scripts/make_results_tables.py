@@ -199,12 +199,37 @@ def encoders() -> str:
             "Peak GPU memory for query encoding is measured without unloading the encoder "
             "evaluated before it, so the second figure includes the first model."
         )
-        out.append(
+        out.append(_exposure())
+    return "\n\n".join(out)
+
+
+def _exposure() -> str:
+    x = load("encoders/training_exposure.json")
+    if not x:
+        return (
             "The legal model was fine-tuned on synthetic queries over U.S. court opinions that "
             "may include opinions in this corpus, so a difference in its favour can reflect "
             "exposure to the documents as well as domain adaptation."
         )
-    return "\n\n".join(out)
+    t, s = x["exposure"]["threshold"], x["exposure"]["sensitive"]
+    subsets = [
+        ("all", x["all_queries"]),
+        (f"none sharing {t['minimum_shared']:.0%} of a training passage", t["unexposed_queries"]),
+        (f"none sharing {s['minimum_shared']:.0%} of a training passage", s["unexposed_queries"]),
+    ]
+    rows = [
+        [name, f"{v['n']:,}", *(diff(v["comparisons"][kind]["legal minus general [ndcg@10]"])
+                                for kind in ("dense", "hybrid"))]
+        for name, v in subsets
+    ]  # fmt: skip
+    passages = sum(v["passages"] for v in x["training_set"].values())
+    return (
+        f"**Training exposure.** The legal model was fine-tuned on {passages:,} public passages. "
+        f"{t['corpus_opinions_exposed']} of the {x['corpus_opinions']:,} opinions here contain at "
+        f"least half of one of them. Legal minus general, nDCG@10, without the queries "
+        "whose quoted case or own text overlaps the training set:\n\n"
+        + table(["Queries kept", "n", "Dense", "Hybrid"], rows)
+    )
 
 
 def rerank() -> str:

@@ -12,6 +12,7 @@ from legalrag.paths import Paths
 EXPERIMENTS = (
     "retrieval", "chunking", "rerank", "decomposition", "temporal", "jurisdiction",
     "citations", "judge", "rag", "abstention", "systems", "analysis", "encoders",
+    "exposure",
 )  # fmt: skip
 
 

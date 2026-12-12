@@ -119,9 +119,14 @@ query and document prefixes it was trained with.
 `freelawproject/modernbert-embed-base_finetune_512`, a fine-tune of
 `nomic-ai/modernbert-embed-base` on U.S. court opinions. Comparing a model with its own
 parent holds architecture, size and tokeniser fixed, which a comparison between
-unrelated models does not. One caveat applies and is not removable: the fine-tuning
-data comes from U.S. case law and may include the opinions in this corpus, so an
-advantage could partly reflect exposure and not only domain adaptation.
+unrelated models does not. The fine-tuning data comes from U.S. case law, so an
+advantage could reflect exposure to the opinions tested and not only domain adaptation.
+The `exposure` experiment checks this. The fine-tuning set is public (3,317 passages,
+`freelawproject/opinions-synthetic-query-512` at revision `80c86c7b`). Each passage is
+matched to the corpus by the share of its distinct eight-word sequences found in an
+opinion, and the comparison is recomputed without the queries whose quoted case or own
+text overlaps the set. Anything the shared parent saw in pretraining is common to both
+encoders and is not measured.
 
 **Hybrid.** Two fusions of the BM25 and dense lists, each over the top 200 passages:
 reciprocal rank fusion, with its constant tuned on `dev`; and a convex combination of

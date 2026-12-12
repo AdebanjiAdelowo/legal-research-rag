@@ -342,3 +342,55 @@ def test_retriever_option_reaches_all_four_experiments(tmp_path, monkeypatch):
             if module is jurisdiction:
                 signal = "auroc_top1_score_matched_vs_mismatched" in saved["wrong_circuit"]
                 assert signal == (not retriever.startswith("hybrid"))
+
+
+def test_exposure_matching_finds_copied_passages_only():
+    import pytest
+
+    from legalrag.data.dedup import normalised_text
+    from legalrag.experiments.exposure import (
+        PassageMatcher,
+        opinion_text,
+        shingles,
+        split_by_exposure,
+    )
+
+    cases = list(demo.store().cases.values())
+    source = normalised_text(cases[0]).split()
+    passage = " ".join(source[:60])
+    noisy = passage.split()
+    noisy[30] = "ocrerror"  # one damaged word breaks at most eight shingles
+    matcher = PassageMatcher([" ".join(noisy).upper() + "."])
+    scores = [matcher.best(normalised_text(c)) for c in cases]
+    assert scores[0] > 0.8 and max(scores[1:]) < 0.1
+    assert matcher.best_coverage(" ".join(source[:25])) == 1.0
+    assert shingles("too short to count") == set() and matcher.best("") == 0.0
+
+    assert opinion_text("search_document: The court held.") == "The court held."
+    with pytest.raises(ValueError, match="search_document"):
+        opinion_text("search_query: What did the court hold?")
+
+    queries = demo.queries()
+    none = {c.case_id: 0.0 for c in cases}
+    clean = {q.query_id: 0.0 for q in queries}
+    by_case = split_by_exposure({**none, queries[0].gold_cases[0]: 0.9}, clean, queries, 0.5)
+    assert by_case[0] and sum(by_case) < len(queries)
+    by_text = split_by_exposure(none, {**clean, queries[1].query_id: 0.6}, queries, 0.5)
+    assert by_text == [i == 1 for i in range(len(queries))]
+
+
+def test_exposure_comparison_drops_exposed_queries():
+    from legalrag.experiments.exposure import METRICS, compare_subset
+
+    values = {"dense-g": [0.0, 0.0, 1.0], "dense-l": [1.0, 0.0, 1.0]}
+    systems = {k: {m: v for m in METRICS} for k, v in values.items()}
+    systems |= {k.replace("dense", "hybrid"): v for k, v in systems.items()}
+    key = "legal minus general [ndcg@10]"
+    assert compare_subset(systems, [True] * 3, "g", "l")["comparisons"]["dense"][key]["diff"] > 0
+    kept = compare_subset(systems, [False, True, True], "g", "l")
+    assert kept["n"] == 2 and kept["comparisons"]["dense"][key]["diff"] == 0.0
+    assert compare_subset(systems, [False] * 3, "g", "l") == {
+        "n": 0,
+        "systems": {},
+        "comparisons": {},
+    }
