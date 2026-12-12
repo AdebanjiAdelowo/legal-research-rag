@@ -21,7 +21,7 @@ from __future__ import annotations
 
 from legalrag.data.treatment import known_treatment
 from legalrag.eval.stats import bootstrap_ci
-from legalrag.experiments.common import Bench, adjust, aggregate, compare
+from legalrag.experiments.common import Bench, adjust, aggregate, compare, fusion_weight
 from legalrag.index.store import _date_int
 from legalrag.provenance import run_record, write_result
 from legalrag.retrieval.core import case_ranking
@@ -47,11 +47,15 @@ def _eligible_share(bench: Bench, queries) -> float:
     return float(sum((dates < _date_int(q.date)).mean() for q in queries) / max(1, len(queries)))
 
 
-def _leakage(bench: Bench, split: str, limit: int | None) -> dict:
+def _leakage(bench: Bench, split: str, limit: int | None, retriever="bm25", alpha=None) -> dict:
     queries = bench.queries(split, limit)
     texts = [q.text for q in queries]
-    filtered = bench.first_stage("bm25", texts, bench.masks(queries, as_of=True), "as_of")
-    unfiltered = bench.first_stage("bm25", texts, bench.masks(queries, as_of=False), "none")
+    filtered = bench.retrieve(
+        retriever, texts, bench.masks(queries, as_of=True), "as_of", alpha=alpha
+    )
+    unfiltered = bench.retrieve(
+        retriever, texts, bench.masks(queries, as_of=False), "none", alpha=alpha
+    )
     pq_f, pq_u = bench.evaluate(filtered, queries), bench.evaluate(unfiltered, queries)
     return {
         "n": len(queries),
@@ -68,9 +72,11 @@ def _leakage(bench: Bench, split: str, limit: int | None) -> dict:
     }
 
 
-def _outdated(bench: Bench, limit: int | None, k: int = 10) -> dict:
+def _outdated(bench: Bench, limit: int | None, retriever="bm25", alpha=None, k: int = 10) -> dict:
     queries = bench.queries("test", limit)
-    run = bench.first_stage("bm25", [q.text for q in queries], bench.masks(queries), "as_of")
+    run = bench.retrieve(
+        retriever, [q.text for q in queries], bench.masks(queries), "as_of", alpha=alpha
+    )
     already, later, gold_already, gold_later = [], [], 0, 0
     examples: dict[str, int] = {}
     for q, ranking in zip(queries, run.rankings, strict=True):
@@ -113,19 +119,27 @@ def _outdated(bench: Bench, limit: int | None, k: int = 10) -> dict:
     }
 
 
-def run(limit: int | None = None, k1: float | None = None, b: float | None = None):
+def run(
+    limit: int | None = None,
+    k1: float | None = None,
+    b: float | None = None,
+    retriever: str = "bm25",
+    alpha: float | None = None,
+):
+    alpha = fusion_weight(retriever, alpha)
     bench = Bench.load()
     if k1 is not None and b is not None:
         bench.bm25.set_params(float(k1), float(b))
     result = run_record(
         {
             "experiment": "temporal",
-            "retriever": "bm25",
-            "bm25": {"k1": bench.bm25.k1, "b": bench.bm25.b},
+            **bench.describe(retriever, alpha),
         },
         bench.store.corpus_version,
-        leakage={split: _leakage(bench, split, limit) for split in ("history", "test")},
-        outdated_authority=_outdated(bench, limit),
+        leakage={
+            split: _leakage(bench, split, limit, retriever, alpha) for split in ("history", "test")
+        },
+        outdated_authority=_outdated(bench, limit, retriever, alpha),
     )
-    write_result(bench.paths.results / "robustness" / "temporal_bm25.json", result)
+    write_result(bench.paths.results / "robustness" / f"temporal_{retriever}.json", result)
     return result

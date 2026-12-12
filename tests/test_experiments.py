@@ -275,3 +275,70 @@ def test_gold_evidence_uses_same_eligible_queries_for_both_conditions(tmp_path, 
     assert normal["answers"] == supplied["answers"] == 1
     assert normal["gold_passage_in_evidence"]["value"] == 0.0
     assert supplied["gold_passage_in_evidence"]["value"] == 1.0
+
+
+def test_hybrid_retrieve_matches_direct_fusion_and_needs_alpha(tmp_path):
+    import pytest
+
+    from legalrag.experiments.common import FUSION_DEPTH, fusion_weight, parse_retriever
+    from legalrag.retrieval.core import score_fusion
+
+    bench, _ = _encoder_bench(tmp_path)
+    queries = demo.queries()
+    texts, masks = [q.text for q in queries], bench.masks(queries)
+    lexical = bench.retrieve("bm25", texts, masks)
+    dense = bench.retrieve("dense-fake-legal", texts, masks)
+    hybrid = bench.retrieve("hybrid-fake-legal", texts, masks, alpha=0.7)
+    for a, b, h in zip(lexical.rankings, dense.rankings, hybrid.rankings, strict=True):
+        direct = score_fusion(a.head(FUSION_DEPTH), b.head(FUSION_DEPTH), 0.7)
+        assert h.idx.tolist() == direct.idx.tolist()
+    # The as-of filter holds for every retriever.
+    for run in (lexical, dense, hybrid):
+        for q, r in zip(queries, run.rankings, strict=True):
+            assert all(bench.store.case_of(int(i)).decision_date < q.date for i in r.idx)
+    with pytest.raises(ValueError, match="alpha"):
+        bench.retrieve("hybrid-fake-legal", texts, masks)
+    with pytest.raises(ValueError, match="alpha"):
+        fusion_weight("hybrid-x", None)
+    assert fusion_weight("hybrid-x", "0.7") == 0.7 and fusion_weight("bm25", None) is None
+    assert parse_retriever("dense-bge-small") == ("dense", "bge-small")
+    for bad in ("dense", "colbert-x", "hybrid-"):
+        with pytest.raises(ValueError, match="unknown retriever"):
+            parse_retriever(bad)
+
+
+def test_retriever_option_reaches_all_four_experiments(tmp_path, monkeypatch):
+    import json
+
+    from legalrag.experiments import chunking, decomposition, jurisdiction, temporal
+
+    bench, _ = _encoder_bench(tmp_path)
+    monkeypatch.setattr(Bench, "load", lambda *_: bench)
+    monkeypatch.setattr(Bench, "queries", lambda *_: demo.queries())
+    folders = {
+        chunking: "chunking",
+        decomposition: "decomposition",
+        temporal: "robustness",
+        jurisdiction: "robustness",
+    }
+    for retriever in ("bm25", "dense-fake-legal", "hybrid-fake-legal"):
+        for module, folder in folders.items():
+            name = module.__name__.rsplit(".", 1)[1]
+            extra = {} if module is chunking else {"alpha": "0.7"}
+            module.run(retriever=retriever, **extra)
+            saved = json.loads(
+                (bench.paths.results / folder / f"{name}_{retriever}.json").read_text()
+            )
+            config = saved["config"]
+            assert config["retriever"] == retriever
+            if module is chunking:
+                info = saved["schemes"]["section220"]
+                assert ("bm25" in info) == (retriever != "dense-fake-legal")
+                assert ("fusion" in info) == retriever.startswith("hybrid")
+                continue
+            assert ("bm25" in config) == (retriever != "dense-fake-legal")
+            assert ("encoder" in config) == (retriever != "bm25")
+            assert ("hybrid_fusion" in config) == retriever.startswith("hybrid")
+            if module is jurisdiction:
+                signal = "auroc_top1_score_matched_vs_mismatched" in saved["wrong_circuit"]
+                assert signal == (not retriever.startswith("hybrid"))

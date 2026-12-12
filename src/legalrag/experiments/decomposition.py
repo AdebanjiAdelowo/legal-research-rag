@@ -20,7 +20,7 @@ The same conditions are run on ordinary single-issue test queries to measure har
 from __future__ import annotations
 
 from legalrag.eval.metrics import recall_at_k
-from legalrag.experiments.common import Bench, Run, adjust, aggregate, compare
+from legalrag.experiments.common import Bench, Run, adjust, aggregate, compare, fusion_weight
 from legalrag.provenance import run_record, write_result
 from legalrag.retrieval.core import case_ranking, rrf
 from legalrag.retrieval.decompose import decompose
@@ -28,7 +28,9 @@ from legalrag.retrieval.decompose import decompose
 DEPTH = 200
 
 
-def _decomposed(bench: Bench, queries, parts_of, name: str) -> tuple[Run, float]:
+def _decomposed(
+    bench: Bench, queries, parts_of, name: str, retriever: str = "bm25", alpha: float | None = None
+) -> tuple[Run, float]:
     """Retrieve each part of each query and fuse. Returns the run and the mean
     number of sub-queries."""
     flat, owner = [], []
@@ -37,8 +39,8 @@ def _decomposed(bench: Bench, queries, parts_of, name: str) -> tuple[Run, float]
             flat.append(part)
             owner.append(i)
     masks = bench.masks(queries)
-    run = bench.first_stage(
-        "bm25", flat, [masks[i] for i in owner], masks_key=f"as_of|{name}", depth=DEPTH
+    run = bench.retrieve(
+        retriever, flat, [masks[i] for i in owner], f"as_of|{name}", depth=DEPTH, alpha=alpha
     )
     grouped: list[list] = [[] for _ in queries]
     for ranking, i in zip(run.rankings, owner, strict=True):
@@ -48,7 +50,7 @@ def _decomposed(bench: Bench, queries, parts_of, name: str) -> tuple[Run, float]
     return Run(name, fused, seconds), len(flat) / max(1, len(queries))
 
 
-def _evaluate(bench: Bench, queries, with_oracle: bool):
+def _evaluate(bench: Bench, queries, with_oracle: bool, retriever="bm25", alpha=None):
     conditions = {
         "none": lambda q: [q.text],
         "segments": lambda q: decompose(q.text, "segments"),
@@ -58,7 +60,7 @@ def _evaluate(bench: Bench, queries, with_oracle: bool):
         conditions["oracle"] = lambda q: [q.text, *q.parts]
     per_query, systems = {}, {}
     for name, fn in conditions.items():
-        run, n_parts = _decomposed(bench, queries, fn, name)
+        run, n_parts = _decomposed(bench, queries, fn, name, retriever, alpha)
         pq = bench.evaluate(run, queries)
         # Share of queries for which every relevant case is in the top 10 and top 20.
         for k in (10, 20):
@@ -83,19 +85,25 @@ def _evaluate(bench: Bench, queries, with_oracle: bool):
     return systems, comparisons
 
 
-def run(limit: int | None = None, k1: float | None = None, b: float | None = None):
+def run(
+    limit: int | None = None,
+    k1: float | None = None,
+    b: float | None = None,
+    retriever: str = "bm25",
+    alpha: float | None = None,
+):
+    alpha = fusion_weight(retriever, alpha)
     bench = Bench.load()
     if k1 is not None and b is not None:
         bench.bm25.set_params(float(k1), float(b))
     multi = bench.queries("multi_test", limit)
     single = bench.queries("test", limit or 1000)
-    multi_systems, multi_cmp = _evaluate(bench, multi, with_oracle=True)
-    single_systems, single_cmp = _evaluate(bench, single, with_oracle=False)
+    multi_systems, multi_cmp = _evaluate(bench, multi, True, retriever, alpha)
+    single_systems, single_cmp = _evaluate(bench, single, False, retriever, alpha)
     result = run_record(
         {
             "experiment": "decomposition",
-            "retriever": "bm25",
-            "bm25": {"k1": bench.bm25.k1, "b": bench.bm25.b},
+            **bench.describe(retriever, alpha),
             "fusion": "rrf(k=60)",
             "depth": DEPTH,
             "n_multi": len(multi),
@@ -108,5 +116,5 @@ def run(limit: int | None = None, k1: float | None = None, b: float | None = Non
         multi_issue={"systems": multi_systems, "comparisons": multi_cmp},
         single_issue={"systems": single_systems, "comparisons": single_cmp},
     )
-    write_result(bench.paths.results / "decomposition" / "decomposition_bm25.json", result)
+    write_result(bench.paths.results / "decomposition" / f"decomposition_{retriever}.json", result)
     return result

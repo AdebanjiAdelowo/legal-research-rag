@@ -29,9 +29,10 @@ from legalrag.index import store as S
 from legalrag.index.bm25 import BM25Index
 from legalrag.index.dense import DenseIndex
 from legalrag.paths import Paths
-from legalrag.retrieval.core import Ranking, case_ranking, chunk_hits, top_k
+from legalrag.retrieval.core import Ranking, case_ranking, chunk_hits, score_fusion, top_k
 
 DEPTH = 1000  # chunks kept per query from each first-stage retriever
+FUSION_DEPTH = 200  # chunks taken from each list when a hybrid is fused
 
 
 @dataclass
@@ -145,6 +146,47 @@ class Bench:
             )
         return Run(name, rankings, seconds)
 
+    def retrieve(
+        self,
+        retriever: str,
+        texts: list[str],
+        masks: list | None = None,
+        masks_key: str = "as_of",
+        depth: int = DEPTH,
+        alpha: float | None = None,
+    ) -> Run:
+        """``first_stage`` extended with ``"hybrid-<encoder>"``: normalised score fusion
+        of BM25 (weight ``alpha``) and the dense encoder over the top ``FUSION_DEPTH``
+        of each. The two component runs are cached; the fusion is recomputed."""
+        kind, encoder = parse_retriever(retriever)
+        if kind != "hybrid":
+            return self.first_stage(retriever, texts, masks, masks_key, depth)
+        if alpha is None:
+            raise ValueError("a hybrid retriever needs alpha, the weight of BM25")
+        lexical = self.first_stage("bm25", texts, masks, masks_key, depth)
+        dense = self.first_stage(f"dense-{encoder}", texts, masks, masks_key, depth)
+        return Run(
+            retriever,
+            [
+                score_fusion(a.head(FUSION_DEPTH), b.head(FUSION_DEPTH), alpha)
+                for a, b in zip(lexical.rankings, dense.rankings, strict=True)
+            ],
+            lexical.seconds_per_query + dense.seconds_per_query,
+        )
+
+    def describe(self, retriever: str, alpha: float | None = None) -> dict:
+        """The retriever settings to record in a result file."""
+        kind, encoder = parse_retriever(retriever)
+        out: dict = {"retriever": retriever}
+        if kind != "dense":
+            out["bm25"] = {"k1": self.bm25.k1, "b": self.bm25.b}
+        if encoder:
+            spec = self.dense(encoder).spec
+            out["encoder"] = {"model": spec.model, "revision": spec.revision}
+        if kind == "hybrid":
+            out["hybrid_fusion"] = {"method": "score", "alpha_bm25": alpha, "depth": FUSION_DEPTH}
+        return out
+
     # -- evaluation ----------------------------------------------------------
 
     def evaluate(self, run: Run, queries: list[Query]) -> dict[str, list[float]]:
@@ -166,6 +208,25 @@ class Bench:
                 for name in M.PASSAGE_METRICS:
                     out[name].append(float("nan"))
         return out
+
+
+def parse_retriever(name: str) -> tuple[str, str | None]:
+    """``"bm25"``, ``"dense-<encoder>"`` or ``"hybrid-<encoder>"`` as (kind, encoder)."""
+    if name == "bm25":
+        return "bm25", None
+    kind, _, encoder = name.partition("-")
+    if kind in ("dense", "hybrid") and encoder:
+        return kind, encoder
+    raise ValueError(f"unknown retriever {name!r}; use bm25, dense-<encoder> or hybrid-<encoder>")
+
+
+def fusion_weight(retriever: str, alpha: float | str | None) -> float | None:
+    """``alpha`` as a number for a hybrid, which requires it; None for other retrievers."""
+    if parse_retriever(retriever)[0] != "hybrid":
+        return None
+    if alpha is None:
+        raise ValueError("a hybrid retriever needs alpha=<weight of BM25>, chosen on dev")
+    return float(alpha)
 
 
 def aggregate(per_query: dict[str, list[float]], seed: int = 0) -> dict[str, dict[str, float]]:

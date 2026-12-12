@@ -58,9 +58,19 @@ NAMES = {
     "dense-bge-small": "Dense, bge-small-en-v1.5 (general)",
     "dense-modernbert-general": "Dense, modernbert-embed-base (general)",
     "dense-modernbert-legal": "Dense, modernbert-embed-base legal fine-tune",
+    "hybrid-bge-small": "Hybrid, BM25 + bge-small-en-v1.5 (general)",
     "hybrid-modernbert-general": "Hybrid, BM25 + modernbert-embed-base (general)",
     "hybrid-modernbert-legal": "Hybrid, BM25 + modernbert-embed-base legal fine-tune",
 }
+
+
+def by_retriever(stem: str) -> list[tuple[str, dict]]:
+    """Result files ``<stem>_<retriever>.json`` as (label, record): BM25, dense, hybrid."""
+    prefix = Path(stem).name + "_"
+    names = [f.stem.removeprefix(prefix) for f in (RESULTS / stem).parent.glob(f"{prefix}*.json")]
+    order = {"bm25": 0, "dense": 1, "hybrid": 2}
+    names.sort(key=lambda n: (order.get(n.split("-")[0], 3), n))
+    return [(f"Retriever: {system_name(n)}", load(f"{stem}_{n}.json")) for n in names]
 
 
 def system_name(key: str) -> str:
@@ -234,9 +244,13 @@ def rerank() -> str:
 
 
 def chunking() -> str:
-    r = load("chunking/chunking_bm25.json")
-    if not r:
+    runs = by_retriever("chunking/chunking")
+    if not runs:
         return pending("chunking ablation", "legalrag experiment chunking", "It has not been run on this corpus version.")
+    return "\n\n".join(f"**{label}**\n\n{_chunking(r)}" for label, r in runs)
+
+
+def _chunking(r: dict) -> str:
     rows = []
     for key, s in r["systems"].items():
         info = r["schemes"][key]
@@ -253,9 +267,13 @@ def chunking() -> str:
 
 
 def decomposition() -> str:
-    r = load("decomposition/decomposition_bm25.json")
-    if not r:
+    runs = by_retriever("decomposition/decomposition")
+    if not runs:
         return pending("query decomposition (RQ5)", "legalrag experiment decomposition", "It has not been run on this corpus version.")
+    return "\n\n".join(f"**{label}**\n\n{_decomposition(r)}" for label, r in runs)
+
+
+def _decomposition(r: dict) -> str:
     out = []
     for part, title in (
         ("multi_issue", "Multi-issue queries"),
@@ -276,9 +294,13 @@ def decomposition() -> str:
 
 
 def temporal() -> str:
-    r = load("robustness/temporal_bm25.json")
-    if not r:
+    runs = by_retriever("robustness/temporal")
+    if not runs:
         return pending("temporal evaluation", "legalrag experiment temporal", "It has not been run on this corpus version.")
+    return "\n\n".join(f"**{label}**\n\n{_temporal(r)}" for label, r in runs)
+
+
+def _temporal(r: dict) -> str:
     rows = []
     for split, v in r["leakage"].items():
         rows.append([
@@ -304,9 +326,13 @@ def temporal() -> str:
 
 
 def jurisdiction() -> str:
-    r = load("robustness/jurisdiction_bm25.json")
-    if not r:
+    runs = by_retriever("robustness/jurisdiction")
+    if not runs:
         return pending("jurisdiction experiment", "legalrag experiment jurisdiction", "It has not been run on this corpus version.")
+    return "\n\n".join(f"**{label}**\n\n{_jurisdiction(r)}" for label, r in runs)
+
+
+def _jurisdiction(r: dict) -> str:
     b, g, w = r["binding_only_filter"], r["gold_authority"], r["wrong_circuit"]
     bind, pers = b["queries_whose_gold_is_binding"], b["queries_whose_gold_is_persuasive"]
     rows = [
@@ -327,9 +353,14 @@ def jurisdiction() -> str:
         f"For {g['binding_share']:.1%} of test queries the case the court quoted was binding "
         "on that court (a Supreme Court decision or one of its own circuit).",
         table(["Retrieval pool", "Queries", "Recall@10"], rows),
-        f"Under the wrong-circuit filter the best retrieval score separates matched from "
-        f"mismatched searches with AUROC {w['auroc_top1_score_matched_vs_mismatched']:.2f}.",
     ]
+    if "auroc_top1_score_matched_vs_mismatched" in w:
+        out.append(
+            "Under the wrong-circuit filter the best retrieval score separates matched from "
+            f"mismatched searches with AUROC {w['auroc_top1_score_matched_vs_mismatched']:.2f}."
+        )
+    if r["config"]["retriever"] != "bm25":  # the scope rules do not depend on the retriever
+        return "\n\n".join(out)
     s = r["scope_detector"]
     rows = [[k.replace("_", " "), v["n"], f"{v['flagged']} ({v['recall']:.0%})"]
             for k, v in s.items() if k != "in_scope"]  # fmt: skip

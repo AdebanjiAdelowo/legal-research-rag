@@ -12,7 +12,9 @@ authority from elsewhere.
 Part 3 is a mismatch: retrieval is restricted to the court of appeals of a
 *different* circuit. The relevant case is then out of reach for almost every query,
 which is what happens when a filter is set wrongly or a question is asked of the
-wrong body of law. The question is whether the retrieval score reveals it.
+wrong body of law. The question is whether the retrieval score reveals it. A hybrid's
+scores are normalised within each query, so its best score says nothing across queries
+and this measure is left out for it.
 
 Part 4 tests the rule-based scope detector on hand-written questions about state
 law, foreign law and non-legal topics, against in-scope federal questions.
@@ -25,7 +27,14 @@ from collections import Counter
 from legalrag.data.courts import CIRCUITS, Court, authority_label
 from legalrag.eval.stats import auroc, wilson
 from legalrag.experiments import fixtures
-from legalrag.experiments.common import Bench, aggregate, compare, mean
+from legalrag.experiments.common import (
+    Bench,
+    aggregate,
+    compare,
+    fusion_weight,
+    mean,
+    parse_retriever,
+)
 from legalrag.provenance import run_record, write_result
 from legalrag.retrieval.query import interpret
 
@@ -71,7 +80,14 @@ def _scope_detector() -> dict:
     return out
 
 
-def run(limit: int | None = None, k1: float | None = None, b: float | None = None):
+def run(
+    limit: int | None = None,
+    k1: float | None = None,
+    b: float | None = None,
+    retriever: str = "bm25",
+    alpha: float | None = None,
+):
+    alpha = fusion_weight(retriever, alpha)
     bench = Bench.load()
     if k1 is not None and b is not None:
         bench.bm25.set_params(float(k1), float(b))
@@ -80,15 +96,16 @@ def run(limit: int | None = None, k1: float | None = None, b: float | None = Non
     labels = [_label(bench, q) for q in queries]
     gold_level = Counter(bench.store.cases[q.gold_cases[0]].court_level for q in queries)
 
-    base = bench.first_stage("bm25", texts, bench.masks(queries), "as_of")
-    binding = bench.first_stage(
-        "bm25",
+    base = bench.retrieve(retriever, texts, bench.masks(queries), "as_of", alpha=alpha)
+    binding = bench.retrieve(
+        retriever,
         texts,
         [bench.store.mask(before=q.date, binding_on_circuit=q.circuit) for q in queries],
         "as_of+binding",
+        alpha=alpha,
     )
-    wrong = bench.first_stage(
-        "bm25",
+    wrong = bench.retrieve(
+        retriever,
         texts,
         [
             bench.store.mask(
@@ -97,6 +114,7 @@ def run(limit: int | None = None, k1: float | None = None, b: float | None = Non
             for q in queries
         ],
         "as_of+wrong-circuit",
+        alpha=alpha,
     )
     pq_base, pq_bind, pq_wrong = (bench.evaluate(r, queries) for r in (base, binding, wrong))
 
@@ -106,12 +124,20 @@ def run(limit: int | None = None, k1: float | None = None, b: float | None = Non
         return {m: [v for v, k in zip(vals, keep, strict=True) if k] for m, vals in pq.items()}
 
     top1 = lambda run: [float(r.scores[0]) if len(r) else float("-inf") for r in run.rankings]  # noqa: E731
-    matched, mismatched = top1(base), top1(wrong)
+    score_signal = {}
+    if parse_retriever(retriever)[0] != "hybrid":
+        matched, mismatched = top1(base), top1(wrong)
+        score_signal = {
+            "top1_score_matched_mean": round(mean(matched), 3),
+            "top1_score_mismatched_mean": round(mean([s for s in mismatched if s > -1e9]), 3),
+            "auroc_top1_score_matched_vs_mismatched": round(
+                auroc(matched + mismatched, [1] * len(matched) + [0] * len(mismatched)), 4
+            ),
+        }
     result = run_record(
         {
             "experiment": "jurisdiction",
-            "retriever": "bm25",
-            "bm25": {"k1": bench.bm25.k1, "b": bench.bm25.b},
+            **bench.describe(retriever, alpha),
             "n": len(queries),
         },
         bench.store.corpus_version,
@@ -145,13 +171,9 @@ def run(limit: int | None = None, k1: float | None = None, b: float | None = Non
         wrong_circuit={
             "recall@10": round(mean(pq_wrong["recall@10"]), 4),
             "gold_still_reachable": round(mean(pq_wrong["recall@100"]), 4),
-            "top1_score_matched_mean": round(mean(matched), 3),
-            "top1_score_mismatched_mean": round(mean([s for s in mismatched if s > -1e9]), 3),
-            "auroc_top1_score_matched_vs_mismatched": round(
-                auroc(matched + mismatched, [1] * len(matched) + [0] * len(mismatched)), 4
-            ),
+            **score_signal,
         },
         scope_detector=_scope_detector(),
     )
-    write_result(bench.paths.results / "robustness" / "jurisdiction_bm25.json", result)
+    write_result(bench.paths.results / "robustness" / f"jurisdiction_{retriever}.json", result)
     return result
