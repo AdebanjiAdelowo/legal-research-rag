@@ -1,7 +1,7 @@
 # Experiment status
 
 Which experiments have result files, which do not, and the exact command for each
-that does not. Updated 2026-12-09. Corpus version `c1b900e309df`.
+that does not. Updated 2026-12-12. Corpus version `c1b900e309df`.
 
 ## Run, with results under `results/`
 
@@ -101,6 +101,5 @@ jurisdiction experiments also remain pending.
 
 ## Known gaps in what was run
 
-- BGE reranking was measured over BM25. Its effect over the legal hybrid remains open.
 - Generation experiments retrieve with BM25 only.
 - The scope-detection questions were written by the author of the detection rules.

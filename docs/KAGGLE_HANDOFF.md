@@ -1,7 +1,16 @@
 # Kaggle handoff
 
 Where remote GPU work stands and exactly what the next session should do. Updated
-2026-12-07 (submission below); the rest of the file was last revised 2026-10-11 12:20 UTC.
+2026-12-12.
+
+## Current state
+
+**Nothing is running, queued or waiting to be submitted.** Versions 2, 4 and 5 are
+complete, validated and imported. Do not resubmit any of them. On 2026-12-12 the kernel
+status was `COMPLETE`. The experiments still open are listed under "Remaining
+scientific experiments"; none has a prepared Kaggle plan. The `full` plan has never
+been run: it repeats `encoders` and adds a wider set with a 7B generator (about 15 GB of
+weights, two GPUs).
 
 ## Version 5 completed and imported
 
@@ -15,115 +24,33 @@ zero matches across 3,406 text-leak probes.
 Archive SHA-256:
 `8e94d80dd9b3268ed41305c1c87f6891073b6bcb27508b0b165509c610ce51e7`.
 
+## Before any new submission
 
-## Submitted 2026-12-07 22:31 UTC: version 4 is queued
+1. Stage the commit to be evaluated. The `encoders`, `followup` and `evidence` plans are
+   done, so the remaining experiments need a new plan and a new commit first.
 
-Version 4 (commit `18973fd`, plan `followup`) was pushed with
-`kaggle/kaggle_ipv4.py kernels push ... --accelerator NvidiaTeslaT4` and reported
-`QUEUED` at 22:32 UTC. Before the push: no kernel on the account was running or
-queued; the staged `COMMIT`/`PLAN` and the private dataset's `COMMIT`/`PLAN` both read
-`18973fd0e3bd...`/`followup`; the staged runner matched the commit.
+   ```bash
+   python kaggle/prepare.py --username adebanjiadelowo --out ~/kaggle-staging/legal-research-rag --plan <plan>
+   /opt/anaconda3/bin/python kaggle/kaggle_ipv4.py datasets version \
+       -p ~/kaggle-staging/legal-research-rag/source -m "<commit> <plan>"
+   ```
 
-**Quota correction.** The API's `totalTimeAllowed` is 21,600 s (6 h), but the account
-used 66,376 s (18.44 h) this week, which a 6 h cap would not have allowed. The Kaggle
-account shows **30 h a week**, with 11.56 h left at submission and a refresh on
-2026-12-12 00:00 UTC. Treat `totalTimeAllowed` as a base figure, not the cap, and read
-the remaining quota from the account page. `kaggle/quota.py` therefore
-under-reports what is left.
+2. Confirm that `COMMIT` and `PLAN` match in the staging folder and in the private
+   dataset `adebanjiadelowo/legal-research-rag-src`, and that the staged runner equals
+   the one at that commit.
+3. Confirm that a GPU slot is free (the account allows two batch GPU sessions) and that
+   enough weekly quota remains (see "Quota" under "Practical notes"). Do not interrupt
+   another project's kernel.
+4. Submit with a command of its own, never chained after another:
 
-Next: do not resubmit. When it has finished, follow "When a run has finished" below
-with `OUT=~/kaggle-staging/legal-research-rag/output-v4`.
+   ```bash
+   /opt/anaconda3/bin/python kaggle/kaggle_ipv4.py kernels push \
+       -p ~/kaggle-staging/legal-research-rag/kernel --accelerator NvidiaTeslaT4
+   ```
 
-## Check on 2026-12-06: still not submitted, quota exhausted
+5. Check the status once, record the version and commit below, then stop.
 
-Version 4 was never submitted after the 2026-10-17 refresh. Read-only checks today:
-
-| Check | Result |
-|---|---|
-| `kaggle/quota.py` | 6.0 h allowed, **10.99 h used, -4.99 h remaining**; refreshes **2026-12-12 00:00 UTC** |
-| `kaggle kernels status .../legal-research-rag-gpu` | `CANCEL_ACKNOWLEDGED` (which version was cancelled is not shown by the CLI; check the kernel's Versions tab) |
-| `kaggle kernels status .../research-innovation-monitor-gpu` | `COMPLETE`; no slot held |
-| Staged `source/COMMIT`, `source/PLAN` | `18973fd0e3bd...`, `followup`; staged runner matches `git show 18973fd:kaggle/run_gpu_experiments.py` |
-
-This week's quota was consumed by other projects' kernels (`physicsnemo-ldc-pinns-*`,
-`mmrag-*`, `peft07-*`, run 2026-12-04 to 12-06), not by this repository. The quota is
-shared across all projects on the account, so the 3 to 4 hour follow-up plan should be
-submitted early in a fresh week, ideally as the only large job until it ends. Nothing
-was submitted on 2026-12-06. The version table below still reflects 2026-10-11; update
-it once the version history on Kaggle has been checked.
-
-## Decision in force
-
-Decided 2026-10-11: **wait for the weekly GPU quota to refresh on 2026-10-17 00:00 UTC,
-then submit the staged follow-up plan unchanged.** Do not split it, restage it or
-submit it earlier. Do not rerun the version 2 comparison. Do not cancel or interfere
-with `research-innovation-monitor-gpu`. Do not poll Kaggle while waiting. Nothing is
-pushed to GitHub without explicit authorisation. The staging folder and the private
-dataset stay as they are.
-
-On the next session, before submitting: check the actual quota, the active GPU
-sessions and the staged commit (the commands under "Next action"). Submit only with a
-free slot and enough quota. After Kaggle accepts the submission, record the version
-number, commit, expected outputs and recovery commands in this file, then stop.
-
-The repository was pushed to a private GitHub repository on 2026-10-11:
-https://github.com/AdebanjiAdelowo/legal-research-rag. `main` has moved past `18973fd`
-with documentation, helper scripts and one fix that only matters where PyTorch is
-absent (the CI test job). None of it changes what runs on a GPU, so the bundle stays
-staged at `18973fd` as decided; the Kaggle run will record and evaluate that commit.
-
-## Next action
-
-**Submit the follow-up run (kernel version 4) only when both conditions hold.** It is
-staged and has not been submitted.
-
-1. **A GPU slot is free.** The account allows two batch GPU sessions. At 12:15 UTC both
-   were taken: version 3 of this kernel (running) and
-   `research-innovation-monitor-gpu` (queued). Do not interrupt the latter.
-2. **Enough weekly GPU quota remains.** The quota is **6 hours a week** (21,600 s),
-   not the 30 hours reported by third parties. At 12:16 UTC 1.93 h had been used.
-   Version 3 will add about 1.75 h, leaving roughly 2.3 h before the refresh on
-   2026-10-17 00:00 UTC, less whatever the other project's run consumes. The follow-up
-   plan is estimated at 3 to 4 hours and has never run on a GPU. Submitting it with
-   less quota than that risks a run cut off part-way.
-
-If the quota is short, the choices are: wait for the refresh on 17 October and submit
-the plan unchanged, or decide to run a subset. The plan staged is the full `followup`
-plan, by decision; changing it means restaging at a new commit.
-
-```bash
-cd ~/Documents/GitHub/legal-research-rag
-
-# 1. One check each. Proceed only with a free slot and enough quota.
-kaggle kernels status adebanjiadelowo/legal-research-rag-gpu
-kaggle kernels status adebanjiadelowo/research-innovation-monitor-gpu
-/opt/anaconda3/bin/python kaggle/quota.py
-
-# 2. Confirm the staged files still describe commit 18973fd and plan followup.
-cat ~/kaggle-staging/legal-research-rag/source/COMMIT ~/kaggle-staging/legal-research-rag/source/PLAN
-cmp ~/kaggle-staging/legal-research-rag/kernel/run_gpu_experiments.py \
-    <(git show 18973fd:kaggle/run_gpu_experiments.py) && echo "runner matches the commit"
-
-# 3. Submit. Run this alone: do not chain it after another command.
-/opt/anaconda3/bin/python kaggle/kaggle_ipv4.py kernels push \
-    -p ~/kaggle-staging/legal-research-rag/kernel --accelerator NvidiaTeslaT4
-
-# 4. One status check to confirm QUEUED or RUNNING, record the version number below, stop.
-kaggle kernels status adebanjiadelowo/legal-research-rag-gpu
-```
-
-The private dataset `adebanjiadelowo/legal-research-rag-src` is already at the right
-version (uploaded 12:09 UTC: `COMMIT` = `18973fd0e3bd0e313650e7fc4799d70bfd144649`,
-`PLAN` = `followup`). It does not need to be uploaded again unless the code changes.
-
-If the code has changed since `18973fd`, restage first, because Kaggle must evaluate
-the commit that is recorded:
-
-```bash
-python kaggle/prepare.py --username adebanjiadelowo --out ~/kaggle-staging/legal-research-rag --plan followup
-/opt/anaconda3/bin/python kaggle/kaggle_ipv4.py datasets version \
-    -p ~/kaggle-staging/legal-research-rag/source -m "<commit> followup"
-```
+Nothing is pushed to GitHub without explicit authorisation.
 
 ## Kernel versions
 
@@ -134,28 +61,19 @@ https://www.kaggle.com/code/adebanjiadelowo/legal-research-rag-gpu
 |---|---|---|---|---|
 | 1 | `fa2a992` | encoders | error after 40 s | Runner did not find the bundle under `/kaggle/input`; fixed in `9ecd6f7` |
 | 2 | `9ecd6f7` | encoders | **complete, validated, imported** | RQ2 results in `results/encoders/`, committed in `e6af5c6` |
-| 3 | `9ecd6f7` | encoders | running when this was written (started about 12:06 UTC) | **Submitted by mistake.** A duplicate of version 2. See below |
-| 4 | `18973fd` | followup | **submitted 2026-12-07 22:31 UTC, queued** | Retrieve, validate, import when finished |
+| 3 | `9ecd6f7` | encoders | cancelled | **Submitted by mistake.** A duplicate of version 2; nothing imported. See below |
+| 4 | `18973fd` | followup | **complete, validated, imported** | Submitted 2026-12-07 22:31 UTC; 14,528.7 s; five results, provenance in `results/kaggle_runs/followup_18973fd0/`, committed in `767c149` |
+| 5 | `007b619` | evidence | **complete, validated, imported** | Submitted 2026-12-08; 14,491.4 s; two results, provenance in `results/kaggle_runs/evidence_007b6196/`, committed in `7fdf1f7` |
 
 ### Version 3: an accidental duplicate
 
 A chained shell command pushed the kernel after its dataset-upload step had been
 killed, so version 3 ran against the previous dataset version: the same commit and
-plan as version 2. It costs about 105 minutes of GPU quota and adds nothing new.
+plan as version 2. It added nothing new and was not imported. The kernel status on
+2026-12-06, when version 3 was still the latest, was `CANCEL_ACKNOWLEDGED`.
 
-- It can be cancelled from the kernel's web page, and only there. The CLI has no
-  cancel command. The SDK's `cancel_kernel_session` takes a session identifier, and no
-  authenticated call returns one: not the push response (`kernel_id`, `ref`, `url`,
-  `version_number`), not the kernel metadata, not the status call. Without it the
-  session cannot be identified, so no cancellation was attempted. Checked again at
-  12:16 UTC; it was still running.
-- It uses about 1.75 h of a 6-hour weekly GPU quota.
-- If it is left to finish, its output is an exact rerun and can be used as a
-  replication check: download it, run the validator, and compare the metric values
-  with `results/encoders/`. Do not import it over the version 2 files without
-  comparing first.
-- It occupies one of two GPU slots until it ends, and another project's kernel
-  (`research-innovation-monitor-gpu`) was queued at the same time.
+The CLI has no cancel command, and the SDK's `cancel_kernel_session` needs a session
+identifier that no authenticated call returned. Cancel from the kernel's web page.
 
 ## The follow-up run (version 4)
 
@@ -186,7 +104,7 @@ Do not resubmit. Retrieve, validate, then import.
 
 ```bash
 cd ~/Documents/GitHub/legal-research-rag
-OUT=~/kaggle-staging/legal-research-rag/output-v4          # one folder per version
+OUT=~/kaggle-staging/legal-research-rag/output-v<N>        # one folder per version
 mkdir -p $OUT && kaggle kernels output adebanjiadelowo/legal-research-rag-gpu -p $OUT
 
 # Validation: file types and sizes, archive against files, commit, runner and uv.lock
@@ -229,17 +147,17 @@ SHA-256 `23ac7895694576d7cae611891541f23555832d1aae35864feef09f5b313f8394`).
   `PYTHONPATH=$PWD/src`. Tests do not depend on it.
 - **Never chain a submission** after a step that can fail or be interrupted. Version 3
   is the result of doing that.
-- **Quota.** 6 GPU hours a week, refreshing Saturday 00:00 UTC. Version 2 used 105
-  minutes; version 3 will use about the same. Check with `kaggle/quota.py`.
+- **Quota.** The account page shows 30 GPU hours a week, shared by every project on the
+  account and refreshing Saturday 00:00 UTC. `kaggle/quota.py` prints the API's
+  `totalTimeAllowed` (6 h) as the allowance, which under-reports what is left: 18.44 h
+  had been used in the week of 2026-12-07 and version 4 was still accepted. Its
+  hours-used figure matched the account page. Versions 4 and 5 took about 4 hours each.
 - The staging folder `~/kaggle-staging/legal-research-rag/` is outside the repository
   and holds the bundle, the kernel files and the downloaded outputs.
 
 ## Remaining scientific experiments
 
-1. A paired Phi-3 evaluation with the quoted passage supplied.
-2. Dense and hybrid retrieval in the chunking, decomposition, temporal and
+1. Dense and hybrid retrieval in the chunking, decomposition, temporal and
    jurisdiction experiments, which use BM25 only.
-3. Reranking over the best first stage (hybrid with the legal encoder), which needs
-   the 43-minute legal index and is not in the follow-up plan.
-4. A test of the legal encoder on opinions outside its training data, to separate
+2. A test of the legal encoder on opinions outside its training data, to separate
    exposure from domain adaptation. This needs a newer corpus than the one here.
