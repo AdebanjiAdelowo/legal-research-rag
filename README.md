@@ -77,14 +77,19 @@ laptop. Several results go against the usual expectation and are reported as mea
    0.176 to 0.153 over BM25.
 3. **Section-aware chunking did not improve retrieval.** Fixed windows found the
    quoted paragraph more often, including in a control matched for passage length.
-4. **Query decomposition had no effect with BM25**, even when the query was split at
-   its true issue boundaries.
+   This holds for BM25 and the hybrid. With dense retrieval alone the difference has the
+   same direction and is not significant.
+4. **Query decomposition helped dense retrieval only.** Searching each sentence
+   separately raised dense Recall@10 from 0.210 to 0.235 on multi-issue queries, and by a
+   similar amount on single-issue ones. It had no significant effect with BM25 or the
+   hybrid, and both stayed ahead of the improved dense retriever.
 5. **Ignoring dates distorts results badly on older queries.** For queries from 1975
    to 1999, 52% of unfiltered top-10 results were cases decided after the query, and
-   Recall@10 fell from 0.466 to 0.335.
+   Recall@10 fell from 0.466 to 0.335. Dense and hybrid retrieval lose as much.
 6. **Jurisdiction is a strong signal.** For 94% of queries the quoted case was binding
    on the citing court. Restricting retrieval to binding authority raised Recall@10
-   from 0.305 to 0.456, and made the remaining 6% of cases unreachable.
+   from 0.305 to 0.456, and made the remaining 6% of cases unreachable. The hybrid
+   gains the same way, from 0.314 to 0.469.
 7. **Citations left in the query did not leak the answer.** They lowered BM25's score,
    because an opinion's own citation is not in its indexed text and the string matches
    other opinions that cite the same case.
@@ -429,6 +434,48 @@ Device: cuda. First stage alone on the development queries: nDCG@10 0.200. Depth
 | section220 vs fixed170 [passage_hit@10] | -0.019 [-0.032, -0.006], p = 0.014 |
 | section220 vs fixed170 [passage_mrr@10] | -0.016 [-0.022, -0.009], p = 0.001 |
 
+**Retriever: Dense, bge-small-en-v1.5 (general)**
+
+| Scheme | Passages | Words in top 10 | nDCG@10 | Recall@10 | Passage hit@10 | Passage hits per 1,000 words read |
+|---|---|---|---|---|---|---|
+| section220 | 222,520 | 1751 | 0.152 [0.140, 0.165] | 0.273 [0.254, 0.294] | 0.101 [0.088, 0.114] | 0.0576 |
+| fixed220 | 209,532 | 2187 | 0.157 [0.144, 0.170] | 0.273 [0.254, 0.294] | 0.117 [0.103, 0.131] | 0.0535 |
+| fixed170 | 268,990 | 1694 | 0.157 [0.144, 0.171] | 0.276 [0.257, 0.297] | 0.120 [0.106, 0.135] | 0.0708 |
+
+| Comparison | Difference |
+|---|---|
+| section220 vs fixed220 [ndcg@10] | -0.004 [-0.014, +0.006], p = 1.000 |
+| section220 vs fixed220 [recall@10] | +0.001 [-0.016, +0.018], p = 1.000 |
+| section220 vs fixed220 [passage_hit@5] | -0.007 [-0.019, +0.004], p = 1.000 |
+| section220 vs fixed220 [passage_hit@10] | -0.016 [-0.030, -0.003], p = 0.257 |
+| section220 vs fixed220 [passage_mrr@10] | -0.008 [-0.015, -0.001], p = 0.257 |
+| section220 vs fixed170 [ndcg@10] | -0.005 [-0.014, +0.005], p = 1.000 |
+| section220 vs fixed170 [recall@10] | -0.003 [-0.019, +0.013], p = 1.000 |
+| section220 vs fixed170 [passage_hit@5] | -0.009 [-0.020, +0.003], p = 1.000 |
+| section220 vs fixed170 [passage_hit@10] | -0.019 [-0.033, -0.007], p = 0.056 |
+| section220 vs fixed170 [passage_mrr@10] | -0.008 [-0.015, -0.000], p = 0.275 |
+
+**Retriever: Hybrid, BM25 + bge-small-en-v1.5 (general)**
+
+| Scheme | Passages | Words in top 10 | nDCG@10 | Recall@10 | Passage hit@10 | Passage hits per 1,000 words read |
+|---|---|---|---|---|---|---|
+| section220 | 222,520 | 1697 | 0.185 [0.171, 0.199] | 0.318 [0.298, 0.339] | 0.137 [0.122, 0.152] | 0.0807 |
+| fixed220 | 209,532 | 2194 | 0.188 [0.175, 0.202] | 0.319 [0.298, 0.340] | 0.167 [0.150, 0.182] | 0.0759 |
+| fixed170 | 268,990 | 1697 | 0.184 [0.170, 0.198] | 0.319 [0.298, 0.340] | 0.159 [0.143, 0.175] | 0.0934 |
+
+| Comparison | Difference |
+|---|---|
+| section220 vs fixed220 [ndcg@10] | -0.004 [-0.012, +0.005], p = 1.000 |
+| section220 vs fixed220 [recall@10] | -0.001 [-0.015, +0.013], p = 1.000 |
+| section220 vs fixed220 [passage_hit@5] | -0.020 [-0.032, -0.008], p = 0.016 |
+| section220 vs fixed220 [passage_hit@10] | -0.030 [-0.042, -0.017], p = 0.001 |
+| section220 vs fixed220 [passage_mrr@10] | -0.017 [-0.025, -0.010], p = 0.001 |
+| section220 vs fixed170 [ndcg@10] | +0.001 [-0.007, +0.009], p = 1.000 |
+| section220 vs fixed170 [recall@10] | -0.001 [-0.014, +0.012], p = 1.000 |
+| section220 vs fixed170 [passage_hit@5] | -0.008 [-0.019, +0.004], p = 0.935 |
+| section220 vs fixed170 [passage_hit@10] | -0.022 [-0.035, -0.009], p = 0.014 |
+| section220 vs fixed170 [passage_mrr@10] | -0.010 [-0.017, -0.003], p = 0.036 |
+
 ### Query decomposition (RQ5)
 
 **Retriever: BM25**
@@ -466,6 +513,76 @@ Device: cuda. First stage alone on the development queries: nDCG@10 0.200. Depth
 | sentences vs none [recall@10] | +0.005 [-0.010, +0.019], p = 0.961 |
 | sentences vs none [ndcg@10] | -0.003 [-0.011, +0.005], p = 0.961 |
 
+**Retriever: Dense, bge-small-en-v1.5 (general)**
+
+**Multi-issue queries** (n = 600):
+
+| Condition | Sub-queries | Recall@10 | nDCG@10 | All relevant cases in top 20 |
+|---|---|---|---|---|
+| none | 1.0 | 0.210 [0.186, 0.234] | 0.156 [0.137, 0.176] | 0.097 [0.073, 0.120] |
+| segments | 4.8 | 0.222 [0.198, 0.245] | 0.155 [0.137, 0.174] | 0.105 [0.082, 0.130] |
+| sentences | 4.6 | 0.235 [0.210, 0.261] | 0.161 [0.141, 0.178] | 0.108 [0.083, 0.133] |
+| oracle | 3.5 | 0.226 [0.203, 0.251] | 0.160 [0.141, 0.179] | 0.108 [0.083, 0.133] |
+
+| Comparison | Difference |
+|---|---|
+| segments vs none [recall@10] | +0.012 [-0.001, +0.026], p = 0.368 |
+| segments vs none [ndcg@10] | -0.001 [-0.010, +0.009], p = 1.000 |
+| sentences vs none [recall@10] | +0.025 [+0.011, +0.040], p = 0.005 |
+| sentences vs none [ndcg@10] | +0.005 [-0.006, +0.015], p = 1.000 |
+| oracle vs none [recall@10] | +0.016 [+0.003, +0.029], p = 0.083 |
+| oracle vs none [ndcg@10] | +0.004 [-0.005, +0.013], p = 1.000 |
+
+**Single-issue queries** (n = 1000):
+
+| Condition | Sub-queries | Recall@10 | nDCG@10 | All relevant cases in top 20 |
+|---|---|---|---|---|
+| none | 1.0 | 0.254 [0.229, 0.280] | 0.141 [0.124, 0.158] | 0.360 [0.331, 0.389] |
+| segments | 3.6 | 0.267 [0.240, 0.294] | 0.147 [0.130, 0.163] | 0.376 [0.347, 0.406] |
+| sentences | 3.6 | 0.276 [0.249, 0.304] | 0.148 [0.131, 0.164] | 0.369 [0.341, 0.400] |
+
+| Comparison | Difference |
+|---|---|
+| segments vs none [recall@10] | +0.013 [-0.001, +0.027], p = 0.275 |
+| segments vs none [ndcg@10] | +0.005 [-0.002, +0.012], p = 0.275 |
+| sentences vs none [recall@10] | +0.022 [+0.006, +0.038], p = 0.031 |
+| sentences vs none [ndcg@10] | +0.006 [-0.002, +0.015], p = 0.275 |
+
+**Retriever: Hybrid, BM25 + bge-small-en-v1.5 (general)**
+
+**Multi-issue queries** (n = 600):
+
+| Condition | Sub-queries | Recall@10 | nDCG@10 | All relevant cases in top 20 |
+|---|---|---|---|---|
+| none | 1.0 | 0.250 [0.224, 0.276] | 0.193 [0.172, 0.215] | 0.150 [0.122, 0.180] |
+| segments | 4.8 | 0.263 [0.238, 0.290] | 0.188 [0.167, 0.208] | 0.155 [0.127, 0.187] |
+| sentences | 4.6 | 0.260 [0.235, 0.287] | 0.184 [0.164, 0.204] | 0.147 [0.118, 0.177] |
+| oracle | 3.5 | 0.253 [0.227, 0.278] | 0.182 [0.162, 0.203] | 0.148 [0.120, 0.178] |
+
+| Comparison | Difference |
+|---|---|
+| segments vs none [recall@10] | +0.014 [+0.003, +0.024], p = 0.127 |
+| segments vs none [ndcg@10] | -0.005 [-0.016, +0.005], p = 0.605 |
+| sentences vs none [recall@10] | +0.011 [-0.003, +0.024], p = 0.367 |
+| sentences vs none [ndcg@10] | -0.009 [-0.020, +0.001], p = 0.340 |
+| oracle vs none [recall@10] | +0.003 [-0.009, +0.014], p = 0.682 |
+| oracle vs none [ndcg@10] | -0.011 [-0.020, -0.002], p = 0.127 |
+
+**Single-issue queries** (n = 1000):
+
+| Condition | Sub-queries | Recall@10 | nDCG@10 | All relevant cases in top 20 |
+|---|---|---|---|---|
+| none | 1.0 | 0.290 [0.263, 0.318] | 0.174 [0.155, 0.194] | 0.403 [0.374, 0.433] |
+| segments | 3.6 | 0.296 [0.269, 0.325] | 0.168 [0.150, 0.186] | 0.419 [0.390, 0.448] |
+| sentences | 3.6 | 0.295 [0.267, 0.324] | 0.167 [0.150, 0.185] | 0.417 [0.388, 0.447] |
+
+| Comparison | Difference |
+|---|---|
+| segments vs none [recall@10] | +0.006 [-0.007, +0.019], p = 0.904 |
+| segments vs none [ndcg@10] | -0.006 [-0.015, +0.002], p = 0.527 |
+| sentences vs none [recall@10] | +0.005 [-0.009, +0.019], p = 0.904 |
+| sentences vs none [ndcg@10] | -0.007 [-0.016, +0.002], p = 0.527 |
+
 ### Time: future-case leakage and outdated authority (RQ6)
 
 **Retriever: BM25**
@@ -476,6 +593,24 @@ Device: cuda. First stage alone on the development queries: nDCG@10 0.200. Depth
 | test (2010 to 2018), n = 2000 | 99% | 0.305 | 0.303 | 0.016 [0.014, 0.019] | 0.022 [0.016, 0.029] |
 
 **Outdated authority.** Of 2,000 test queries, 1.3% had in their top 10 a case that the treatment table records as overruled or abrogated before the query date, and 0.6% a case overruled only afterwards. The table covers 9 corpus cases, so these are lower bounds. In 12 queries the case the court itself quoted had already received negative treatment.
+
+**Retriever: Dense, bge-small-en-v1.5 (general)**
+
+| Queries | Corpus decided before the query | Recall@10 with as-of filter | Recall@10 without | Top-10 results from the query's future | Top result from the future |
+|---|---|---|---|---|---|
+| history (1975 to 1999), n = 800 | 49% | 0.425 | 0.306 | 0.490 [0.473, 0.508] | 0.464 [0.429, 0.497] |
+| test (2010 to 2018), n = 2000 | 99% | 0.273 | 0.269 | 0.013 [0.010, 0.015] | 0.015 [0.010, 0.021] |
+
+**Outdated authority.** Of 2,000 test queries, 1.7% had in their top 10 a case that the treatment table records as overruled or abrogated before the query date, and 0.2% a case overruled only afterwards. The table covers 9 corpus cases, so these are lower bounds. In 12 queries the case the court itself quoted had already received negative treatment.
+
+**Retriever: Hybrid, BM25 + bge-small-en-v1.5 (general)**
+
+| Queries | Corpus decided before the query | Recall@10 with as-of filter | Recall@10 without | Top-10 results from the query's future | Top result from the future |
+|---|---|---|---|---|---|
+| history (1975 to 1999), n = 800 | 49% | 0.481 | 0.351 | 0.517 [0.501, 0.535] | 0.481 [0.446, 0.515] |
+| test (2010 to 2018), n = 2000 | 99% | 0.315 | 0.313 | 0.016 [0.013, 0.018] | 0.021 [0.015, 0.028] |
+
+**Outdated authority.** Of 2,000 test queries, 1.7% had in their top 10 a case that the treatment table records as overruled or abrogated before the query date, and 0.5% a case overruled only afterwards. The table covers 9 corpus cases, so these are lower bounds. In 12 queries the case the court itself quoted had already received negative treatment.
 
 ### Jurisdiction (RQ6)
 
@@ -503,6 +638,36 @@ Under the wrong-circuit filter the best retrieval score separates matched from m
 | foreign | 15 | 15 (100%) |
 | non legal | 10 | 0 (0%) |
 | in scope (false alarms) | 30 | 1 (3%) |
+
+**Retriever: Dense, bge-small-en-v1.5 (general)**
+
+For 94.2% of test queries the case the court quoted was binding on that court (a Supreme Court decision or one of its own circuit).
+
+| Retrieval pool | Queries | Recall@10 |
+|---|---|---|
+| No court filter | all, n = 1854 | 0.266 [0.245, 0.285] |
+| Binding authority only | all, n = 1854 | 0.400 [0.379, 0.421] |
+| No court filter | quoted case is binding, n = 1746 | 0.260 [0.239, 0.281] |
+| Binding authority only | quoted case is binding, n = 1746 | 0.425 [0.403, 0.448] |
+| No court filter | quoted case is persuasive, n = 108 | 0.361 |
+| Binding authority only | quoted case is persuasive, n = 108 | 0.000 |
+| Another circuit's court of appeals only | all, n = 1854 | 0.002 |
+
+Under the wrong-circuit filter the best retrieval score separates matched from mismatched searches with AUROC 0.75.
+
+**Retriever: Hybrid, BM25 + bge-small-en-v1.5 (general)**
+
+For 94.2% of test queries the case the court quoted was binding on that court (a Supreme Court decision or one of its own circuit).
+
+| Retrieval pool | Queries | Recall@10 |
+|---|---|---|
+| No court filter | all, n = 1854 | 0.314 [0.293, 0.335] |
+| Binding authority only | all, n = 1854 | 0.469 [0.446, 0.492] |
+| No court filter | quoted case is binding, n = 1746 | 0.305 [0.284, 0.327] |
+| Binding authority only | quoted case is binding, n = 1746 | 0.498 [0.475, 0.522] |
+| No court filter | quoted case is persuasive, n = 108 | 0.463 |
+| Binding authority only | quoted case is persuasive, n = 108 | 0.000 |
+| Another circuit's court of appeals only | all, n = 1854 | 0.002 |
 
 ### Grounded generation and citation quality (RQ4)
 
@@ -793,6 +958,14 @@ legalrag experiment chunking
 legalrag experiment decomposition k1=1.6 b=0.75
 legalrag experiment temporal k1=1.6 b=0.75
 legalrag experiment jurisdiction k1=1.6 b=0.75
+# The same four with another retriever. Chunking needs `legalrag index bge-small` for
+# each --scheme (section220, fixed220, fixed170) and tunes its own weights.
+for r in dense-bge-small hybrid-bge-small; do
+  legalrag experiment chunking retriever=$r
+  for e in decomposition temporal jurisdiction; do
+    legalrag experiment $e retriever=$r alpha=0.7 k1=1.6 b=0.75
+  done
+done
 legalrag experiment judge judges=lexical,nli-xsmall,nli-base
 legalrag experiment citations judge=lexical k1=1.6 b=0.75
 legalrag experiment citations judge=nli-xsmall limit=150 k1=1.6 b=0.75

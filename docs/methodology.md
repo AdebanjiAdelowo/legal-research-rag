@@ -151,6 +151,12 @@ are flagged as outside the corpus before any retrieval.
 sentences; each is retrieved separately and the lists are fused with the full query's
 list. No language model is involved.
 
+**Retrievers in the ablations.** The chunking, decomposition, temporal and jurisdiction
+experiments run with BM25, with `bge-small` alone, and with their score fusion. Chunking
+tunes BM25 and the fusion weight separately for each scheme on `dev`. The other three
+use the values chosen on `dev` in the retrieval experiment (k1 = 1.6, b = 0.75, BM25
+weight 0.7). P-values are adjusted within each result file, not across retrievers.
+
 ## 5. Grounded generation
 
 An answer is a list of typed statements, not prose:

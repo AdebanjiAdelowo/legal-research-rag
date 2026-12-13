@@ -1,0 +1,502 @@
+{
+  "created": "2026-12-12T21:20:09+0100",
+  "config": {
+    "experiment": "jurisdiction",
+    "retriever": "hybrid-bge-small",
+    "bm25": {
+      "k1": 1.6,
+      "b": 0.75
+    },
+    "encoder": {
+      "model": "BAAI/bge-small-en-v1.5",
+      "revision": "5c38ec7c405ec4b44b94cc5a9bb96e735b38267a"
+    },
+    "hybrid_fusion": {
+      "method": "score",
+      "alpha_bm25": 0.7,
+      "depth": 200
+    },
+    "n": 1854
+  },
+  "corpus_version": "c1b900e309df",
+  "git": {
+    "commit": "24f00f09986ab148e7ba2c020f93f2c0dce8c6b4",
+    "dirty_paths": [
+      "results/chunking/chunking_dense-bge-small.json",
+      "results/decomposition/decomposition_dense-bge-small.json",
+      "results/robustness/jurisdiction_dense-bge-small.json",
+      "results/robustness/temporal_dense-bge-small.json",
+      "results/robustness/temporal_hybrid-bge-small.json"
+    ]
+  },
+  "versions": {
+    "python": "3.12.2",
+    "numpy": "2.5.3",
+    "scipy": "1.18.1",
+    "torch": "2.14.1",
+    "sentence-transformers": "6.1.0",
+    "transformers": "5.19.0"
+  },
+  "device": {
+    "platform": "macOS-26.7.3-arm64-arm-64bit",
+    "machine": "arm64",
+    "device": "mps"
+  },
+  "gold_authority": {
+    "by_label": {
+      "binding": 1746,
+      "persuasive": 108
+    },
+    "binding_share": 0.9417,
+    "gold_court_level": {
+      "scotus": 1150,
+      "appeals": 701,
+      "district": 3
+    }
+  },
+  "no_court_filter": {
+    "recall@1": {
+      "mean": 0.0841,
+      "ci_low": 0.0717,
+      "ci_high": 0.0965,
+      "n": 1854
+    },
+    "recall@5": {
+      "mean": 0.2292,
+      "ci_low": 0.2104,
+      "ci_high": 0.2503,
+      "n": 1854
+    },
+    "recall@10": {
+      "mean": 0.3139,
+      "ci_low": 0.2929,
+      "ci_high": 0.335,
+      "n": 1854
+    },
+    "recall@20": {
+      "mean": 0.4202,
+      "ci_low": 0.3981,
+      "ci_high": 0.4434,
+      "n": 1854
+    },
+    "recall@100": {
+      "mean": 0.7039,
+      "ci_low": 0.6818,
+      "ci_high": 0.7244,
+      "n": 1854
+    },
+    "mrr@10": {
+      "mean": 0.146,
+      "ci_low": 0.1334,
+      "ci_high": 0.1596,
+      "n": 1854
+    },
+    "ndcg@10": {
+      "mean": 0.1854,
+      "ci_low": 0.1718,
+      "ci_high": 0.1995,
+      "n": 1854
+    },
+    "precision@1": {
+      "mean": 0.0841,
+      "ci_low": 0.0717,
+      "ci_high": 0.0965,
+      "n": 1854
+    },
+    "precision@5": {
+      "mean": 0.0458,
+      "ci_low": 0.0421,
+      "ci_high": 0.0501,
+      "n": 1854
+    },
+    "precision@10": {
+      "mean": 0.0314,
+      "ci_low": 0.0293,
+      "ci_high": 0.0335,
+      "n": 1854
+    },
+    "passage_hit@1": {
+      "mean": 0.0335,
+      "ci_low": 0.0254,
+      "ci_high": 0.0422,
+      "n": 1848
+    },
+    "passage_hit@5": {
+      "mean": 0.1023,
+      "ci_low": 0.0887,
+      "ci_high": 0.1163,
+      "n": 1848
+    },
+    "passage_hit@10": {
+      "mean": 0.1391,
+      "ci_low": 0.1234,
+      "ci_high": 0.1548,
+      "n": 1848
+    },
+    "passage_hit@20": {
+      "mean": 0.1905,
+      "ci_low": 0.1721,
+      "ci_high": 0.2083,
+      "n": 1848
+    },
+    "passage_mrr@10": {
+      "mean": 0.0616,
+      "ci_low": 0.0528,
+      "ci_high": 0.0707,
+      "n": 1848
+    }
+  },
+  "binding_only_filter": {
+    "all_queries": {
+      "recall@1": {
+        "mean": 0.1321,
+        "ci_low": 0.117,
+        "ci_high": 0.1483,
+        "n": 1854
+      },
+      "recall@5": {
+        "mean": 0.3484,
+        "ci_low": 0.3269,
+        "ci_high": 0.3695,
+        "n": 1854
+      },
+      "recall@10": {
+        "mean": 0.4693,
+        "ci_low": 0.4461,
+        "ci_high": 0.4924,
+        "n": 1854
+      },
+      "recall@20": {
+        "mean": 0.5901,
+        "ci_low": 0.568,
+        "ci_high": 0.6122,
+        "n": 1854
+      },
+      "recall@100": {
+        "mean": 0.788,
+        "ci_low": 0.7697,
+        "ci_high": 0.8069,
+        "n": 1854
+      },
+      "mrr@10": {
+        "mean": 0.2238,
+        "ci_low": 0.2092,
+        "ci_high": 0.2395,
+        "n": 1854
+      },
+      "ndcg@10": {
+        "mean": 0.2816,
+        "ci_low": 0.2662,
+        "ci_high": 0.2979,
+        "n": 1854
+      },
+      "precision@1": {
+        "mean": 0.1321,
+        "ci_low": 0.117,
+        "ci_high": 0.1483,
+        "n": 1854
+      },
+      "precision@5": {
+        "mean": 0.0697,
+        "ci_low": 0.0654,
+        "ci_high": 0.0739,
+        "n": 1854
+      },
+      "precision@10": {
+        "mean": 0.0469,
+        "ci_low": 0.0446,
+        "ci_high": 0.0492,
+        "n": 1854
+      },
+      "passage_hit@1": {
+        "mean": 0.053,
+        "ci_low": 0.0433,
+        "ci_high": 0.0639,
+        "n": 1848
+      },
+      "passage_hit@5": {
+        "mean": 0.1456,
+        "ci_low": 0.1293,
+        "ci_high": 0.1618,
+        "n": 1848
+      },
+      "passage_hit@10": {
+        "mean": 0.2035,
+        "ci_low": 0.1845,
+        "ci_high": 0.2213,
+        "n": 1848
+      },
+      "passage_hit@20": {
+        "mean": 0.2711,
+        "ci_low": 0.2511,
+        "ci_high": 0.2911,
+        "n": 1848
+      },
+      "passage_mrr@10": {
+        "mean": 0.0909,
+        "ci_low": 0.0799,
+        "ci_high": 0.1022,
+        "n": 1848
+      }
+    },
+    "difference_vs_no_filter": {
+      "metric": "recall@10",
+      "diff": 0.1553,
+      "ci_low": 0.137,
+      "ci_high": 0.1742,
+      "p": 0.0001,
+      "n": 1854
+    },
+    "queries_whose_gold_is_binding": {
+      "n": 1746,
+      "binding_filter": {
+        "recall@1": {
+          "mean": 0.1403,
+          "ci_low": 0.1237,
+          "ci_high": 0.1569,
+          "n": 1746
+        },
+        "recall@5": {
+          "mean": 0.37,
+          "ci_low": 0.3477,
+          "ci_high": 0.3929,
+          "n": 1746
+        },
+        "recall@10": {
+          "mean": 0.4983,
+          "ci_low": 0.4748,
+          "ci_high": 0.5218,
+          "n": 1746
+        },
+        "recall@20": {
+          "mean": 0.6266,
+          "ci_low": 0.6031,
+          "ci_high": 0.6489,
+          "n": 1746
+        },
+        "recall@100": {
+          "mean": 0.8368,
+          "ci_low": 0.8196,
+          "ci_high": 0.8534,
+          "n": 1746
+        },
+        "mrr@10": {
+          "mean": 0.2377,
+          "ci_low": 0.222,
+          "ci_high": 0.2545,
+          "n": 1746
+        },
+        "ndcg@10": {
+          "mean": 0.299,
+          "ci_low": 0.2823,
+          "ci_high": 0.3161,
+          "n": 1746
+        },
+        "precision@1": {
+          "mean": 0.1403,
+          "ci_low": 0.1237,
+          "ci_high": 0.1569,
+          "n": 1746
+        },
+        "precision@5": {
+          "mean": 0.074,
+          "ci_low": 0.0695,
+          "ci_high": 0.0786,
+          "n": 1746
+        },
+        "precision@10": {
+          "mean": 0.0498,
+          "ci_low": 0.0475,
+          "ci_high": 0.0522,
+          "n": 1746
+        },
+        "passage_hit@1": {
+          "mean": 0.0563,
+          "ci_low": 0.0454,
+          "ci_high": 0.0667,
+          "n": 1740
+        },
+        "passage_hit@5": {
+          "mean": 0.1546,
+          "ci_low": 0.1379,
+          "ci_high": 0.1707,
+          "n": 1740
+        },
+        "passage_hit@10": {
+          "mean": 0.2161,
+          "ci_low": 0.1971,
+          "ci_high": 0.2351,
+          "n": 1740
+        },
+        "passage_hit@20": {
+          "mean": 0.2879,
+          "ci_low": 0.2667,
+          "ci_high": 0.3092,
+          "n": 1740
+        },
+        "passage_mrr@10": {
+          "mean": 0.0965,
+          "ci_low": 0.0852,
+          "ci_high": 0.1072,
+          "n": 1740
+        }
+      },
+      "no_filter": {
+        "recall@1": {
+          "mean": 0.0796,
+          "ci_low": 0.0676,
+          "ci_high": 0.0934,
+          "n": 1746
+        },
+        "recall@5": {
+          "mean": 0.2211,
+          "ci_low": 0.2022,
+          "ci_high": 0.24,
+          "n": 1746
+        },
+        "recall@10": {
+          "mean": 0.3047,
+          "ci_low": 0.2841,
+          "ci_high": 0.3265,
+          "n": 1746
+        },
+        "recall@20": {
+          "mean": 0.4112,
+          "ci_low": 0.3877,
+          "ci_high": 0.4347,
+          "n": 1746
+        },
+        "recall@100": {
+          "mean": 0.6964,
+          "ci_low": 0.6752,
+          "ci_high": 0.7171,
+          "n": 1746
+        },
+        "mrr@10": {
+          "mean": 0.1401,
+          "ci_low": 0.1271,
+          "ci_high": 0.1538,
+          "n": 1746
+        },
+        "ndcg@10": {
+          "mean": 0.1787,
+          "ci_low": 0.165,
+          "ci_high": 0.1933,
+          "n": 1746
+        },
+        "precision@1": {
+          "mean": 0.0796,
+          "ci_low": 0.0676,
+          "ci_high": 0.0934,
+          "n": 1746
+        },
+        "precision@5": {
+          "mean": 0.0442,
+          "ci_low": 0.0404,
+          "ci_high": 0.048,
+          "n": 1746
+        },
+        "precision@10": {
+          "mean": 0.0305,
+          "ci_low": 0.0284,
+          "ci_high": 0.0326,
+          "n": 1746
+        },
+        "passage_hit@1": {
+          "mean": 0.0322,
+          "ci_low": 0.0241,
+          "ci_high": 0.0402,
+          "n": 1740
+        },
+        "passage_hit@5": {
+          "mean": 0.0971,
+          "ci_low": 0.0833,
+          "ci_high": 0.1098,
+          "n": 1740
+        },
+        "passage_hit@10": {
+          "mean": 0.1322,
+          "ci_low": 0.1161,
+          "ci_high": 0.1471,
+          "n": 1740
+        },
+        "passage_hit@20": {
+          "mean": 0.1845,
+          "ci_low": 0.1667,
+          "ci_high": 0.2029,
+          "n": 1740
+        },
+        "passage_mrr@10": {
+          "mean": 0.0587,
+          "ci_low": 0.0499,
+          "ci_high": 0.0675,
+          "n": 1740
+        }
+      },
+      "difference": {
+        "metric": "recall@10",
+        "diff": 0.1936,
+        "ci_low": 0.1752,
+        "ci_high": 0.2119,
+        "p": 0.0001,
+        "n": 1746
+      }
+    },
+    "queries_whose_gold_is_persuasive": {
+      "n": 108,
+      "no_filter_recall@10": 0.463,
+      "binding_filter_recall@10": 0.0
+    }
+  },
+  "wrong_circuit": {
+    "recall@10": 0.0022,
+    "gold_still_reachable": 0.0027
+  },
+  "scope_detector": {
+    "state": {
+      "n": 15,
+      "flagged": 15,
+      "recall": 1.0,
+      "ci_low": 0.796,
+      "ci_high": 1.0,
+      "missed": []
+    },
+    "foreign": {
+      "n": 15,
+      "flagged": 15,
+      "recall": 1.0,
+      "ci_low": 0.796,
+      "ci_high": 1.0,
+      "missed": []
+    },
+    "non_legal": {
+      "n": 10,
+      "flagged": 0,
+      "recall": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.278,
+      "missed": [
+        "What is the best way to prepare sourdough starter at home?",
+        "How does a transformer neural network compute attention?",
+        "Which planets in the solar system have rings?",
+        "What were the main causes of the fall of the Western Roman Empire?",
+        "How do I change a flat tyre on a bicycle?",
+        "What is the boiling point of ethanol at sea level?",
+        "Who won the football world cup in 1998?",
+        "How should I structure a weekly marathon training plan?",
+        "What is the difference between a virus and a bacterium?",
+        "How do tides form in the ocean?"
+      ]
+    },
+    "in_scope": {
+      "n": 30,
+      "false_alarms": 1,
+      "false_alarm_rate": 0.033,
+      "ci_low": 0.006,
+      "ci_high": 0.167,
+      "examples": [
+        "How is personal jurisdiction established over a corporation headquartered in Germany?"
+      ]
+    }
+  }
+}

@@ -79,9 +79,9 @@ hurts in a different way, covered next.
 
 ## 2. Long documents and chunking
 
-`results/chunking/chunking_bm25.json`
+`results/chunking/`
 
-Section-aware chunking did not improve retrieval. Fixed 220-word windows were better
+Section-aware chunking did not improve retrieval. With BM25, fixed 220-word windows were better
 on every metric, and the difference survived a control with fixed windows of the same
 mean length as the section-aware passages:
 
@@ -104,8 +104,26 @@ the surrounding discussion that shares vocabulary with the query.
 What section-aware chunking does give is cleaner provenance: a passage never mixes a
 majority opinion with a dissent and never splits a paragraph, which matters for
 citation and display. That is a reason to prefer it for the generation stage, not a
-retrieval gain, and the data does not support claiming one. This was measured with
-BM25 only.
+retrieval gain, and the data does not support claiming one.
+
+**With other retrievers.** The same comparison with `bge-small` alone and with the
+BM25 hybrid, fusion weight tuned per scheme on development queries:
+
+| Retriever | Scheme | nDCG@10 | Passage hit@10 |
+|---|---|---|---|
+| Dense | Section-aware | 0.152 | 0.101 |
+| Dense | Fixed 220 | 0.157 | 0.117 |
+| Dense | Fixed 170 | 0.157 | 0.120 |
+| Hybrid | Section-aware | 0.185 | 0.137 |
+| Hybrid | Fixed 220 | 0.188 | 0.167 |
+| Hybrid | Fixed 170 | 0.184 | 0.159 |
+
+Finding the right case no longer depends on the scheme: no nDCG@10 or Recall@10
+difference is significant for either retriever. Finding the quoted paragraph still does
+in the hybrid, where the section-aware scheme is lower by 0.022 against the
+length-matched control (95% interval 0.009 to 0.035, adjusted p = 0.014). The dense
+difference is of similar size (0.019) and just misses significance after adjustment
+(p = 0.056).
 
 ## 3. Reranking made results worse
 
@@ -224,20 +242,36 @@ This means the reported masked scores are not inflated by citation leakage. It a
 means a system that indexed case names and citations would behave very differently on
 unmasked text, and that such a system should be evaluated on masked queries.
 
-## 6. Query decomposition did not help
+## 6. Query decomposition helped only dense retrieval
 
-`results/decomposition/decomposition_bm25.json`
+`results/decomposition/`
 
-On 600 multi-issue queries, splitting into sub-queries and fusing changed nothing
+With BM25, on 600 multi-issue queries, splitting into sub-queries and fusing changed nothing
 measurable: Recall@10 0.253 without, 0.247 with segment splitting, 0.244 with sentence
 splitting. The oracle split, which uses the true parts each query was assembled from,
 reached 0.254. On single-issue queries segment splitting lowered nDCG@10 by 0.008.
 
-That the oracle does not help is the informative part. BM25 scores a query as a sum
+That the oracle does not help BM25 is the informative part. BM25 scores a query as a sum
 over its terms, so a concatenated query already retrieves for all its parts at once;
 splitting only replaces one sum with a fusion of partial sums. Decomposition should
 matter more for dense retrieval, where a single vector must represent every issue.
-That was not tested.
+
+It does, modestly. Recall@10 on multi-issue queries with `bge-small`:
+
+| Condition | Dense | Against no split | Hybrid | Against no split |
+|---|---|---|---|---|
+| No split | 0.210 | | 0.250 | |
+| Segments | 0.222 | +0.012, adjusted p = 0.37 | 0.263 | +0.014, adjusted p = 0.13 |
+| Sentences | 0.235 | +0.025, adjusted p = 0.005 | 0.260 | +0.011, adjusted p = 0.37 |
+| Oracle | 0.226 | +0.016, adjusted p = 0.08 | 0.253 | +0.003, adjusted p = 0.68 |
+
+Two details argue against reading this as issue separation. Splitting at the true issue
+boundaries did no better than splitting at every sentence, and sentence splitting also
+raised dense Recall@10 on ordinary single-issue queries (0.254 to 0.276, adjusted
+p = 0.031). A likelier reading is that one vector is a poor summary of 120 words, and
+several short vectors cover them better. nDCG@10 did not change significantly, so the
+extra cases enter low in the top ten. Even so, dense retrieval with sentence splitting
+stays below BM25 with no splitting (0.235 against 0.253).
 
 A second caveat: these multi-issue queries are concatenations of passages from one
 opinion. They share a case's facts and vocabulary and are easier to separate than a
@@ -245,7 +279,7 @@ question a person would write.
 
 ## 7. Time
 
-`results/robustness/temporal_bm25.json`
+`results/robustness/temporal_*.json`. Figures are for BM25 unless stated.
 
 For queries from 1975 to 1999, when on average 49% of the corpus had been decided,
 retrieval without a date filter returned cases from the query's future in 52% of the
@@ -261,17 +295,22 @@ For test queries from 2010 to 2018, 99% of the corpus predates the query and the
 filter changes almost nothing. The effect is a property of how much of the corpus lies
 in the query's future, so an evaluation on recent queries alone would miss it.
 
+The retriever makes no difference to this. On the 1975 to 1999 queries, future cases
+took 49% of the top-10 positions with dense retrieval and 52% with the hybrid, and
+dropping the filter cost 0.119 and 0.130 Recall@10, against 0.131 for BM25.
+
 **Outdated authority.** In 1.3% of test queries the top 10 contained a case that the
 treatment table records as already overruled or abrogated at the query date; *Saucier
 v. Katz* accounts for most. In 12 queries the court itself quoted such a case, which is
 legitimate: overruled cases are quoted to explain what changed. A further 0.6% of
 queries surfaced a case that was overruled only after the query date, which nothing in
 the corpus could reveal. The table holds 18 Supreme Court overrulings, 9 of them in the
-corpus, so these rates are floors.
+corpus, so these rates are floors. Dense (1.7%) and hybrid (1.7%) retrieval surface
+already-overruled cases about as often as BM25.
 
 ## 8. Jurisdiction
 
-`results/robustness/jurisdiction_bm25.json`
+`results/robustness/jurisdiction_*.json`. Figures are for BM25 unless stated.
 
 For 94.2% of test queries the quoted case was binding on the citing court. Restricting
 retrieval to binding authority raised Recall@10 from 0.305 to 0.456. The gain comes
@@ -286,6 +325,12 @@ When retrieval was restricted to the wrong circuit, the right case was reachable
 0.3% of queries, yet the system returned a full ranked list every time. The best
 retrieval score fell (mean 95.3 to 66.9) but separated the two conditions only with
 AUROC 0.70.
+
+The filter helps every retriever: Recall@10 rises from 0.266 to 0.400 with dense
+retrieval and from 0.314 to 0.469 with the hybrid, which is the best result on these
+queries. Cosine similarity is a slightly better signal of a wrong-circuit search than
+the BM25 score (AUROC 0.75), still too weak to act on. The hybrid offers no such signal,
+because its scores are normalised within each query.
 
 The rule-based scope detector flagged all 30 hand-written state-law and foreign-law
 questions and none of the 10 non-legal ones, which it was not built for. It raised one
@@ -440,7 +485,7 @@ reported in the tables.
 | A legal-domain encoder beats BM25 | It matched BM25 and did not exceed it |
 | A legal-domain encoder improves the hybrid | Its advantage over the general encoder disappeared once fused with BM25 |
 | Citations in the query leak the answer | They lowered BM25's score |
-| Query decomposition helps multi-issue queries | No effect with BM25, even with oracle splits |
+| Query decomposition helps multi-issue queries | No effect with BM25 or the hybrid, even with oracle splits; a small recall gain for dense retrieval, which stayed below BM25 |
 | A retrieval-score threshold supports abstention | At chance when the right case is missing |
 
 

@@ -7,8 +7,7 @@ Where remote GPU work stands and exactly what the next session should do. Update
 
 **Nothing is running, queued or waiting to be submitted.** Versions 2, 4 and 5 are
 complete, validated and imported. Do not resubmit any of them. On 2026-12-12 the kernel
-status was `COMPLETE`. The experiments still open are listed under "Remaining
-scientific experiments"; none has a prepared Kaggle plan. The `full` plan has never
+status was `COMPLETE`. No planned experiment is waiting for a GPU. The `full` plan has never
 been run: it repeats `encoders` and adds a wider set with a 7B generator (about 15 GB of
 weights, two GPUs).
 
@@ -27,7 +26,7 @@ Archive SHA-256:
 ## Before any new submission
 
 1. Stage the commit to be evaluated. The `encoders`, `followup` and `evidence` plans are
-   done, so the remaining experiments need a new plan and a new commit first.
+   done, so any further experiment needs a new plan and a new commit first.
 
    ```bash
    python kaggle/prepare.py --username adebanjiadelowo --out ~/kaggle-staging/legal-research-rag --plan <plan>
@@ -157,8 +156,6 @@ SHA-256 `23ac7895694576d7cae611891541f23555832d1aae35864feef09f5b313f8394`).
 
 ## Remaining scientific experiments
 
-1. Dense and hybrid retrieval in the chunking, decomposition, temporal and
-   jurisdiction experiments, which use BM25 only.
-
-The test of the legal encoder outside its training data was done locally on 2026-12-12
+None is pending. Dense and hybrid retrieval in the chunking, decomposition, temporal and
+jurisdiction experiments ran locally on 2026-12-12 with `bge-small`. The test of the legal encoder outside its training data was done locally on 2026-12-12
 (`legalrag experiment exposure`) and needed neither a GPU nor a newer corpus.

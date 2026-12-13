@@ -1,7 +1,7 @@
 # Experiment status
 
 Which experiments have result files, which do not, and the exact command for each
-that does not. Updated 2026-12-12. Corpus version `c1b900e309df`.
+that does not. Updated 2026-12-13. Corpus version `c1b900e309df`.
 
 ## Run, with results under `results/`
 
@@ -10,10 +10,10 @@ that does not. Updated 2026-12-12. Corpus version `c1b900e309df`.
 | Retrieval: BM25, dense, hybrid | `retrieval/retrieval_section220.json` | BM25 and `bge-small-en-v1.5`, 2,000 test queries |
 | Leakage control (masked against unmasked queries) | same file, `leakage_control` | BM25 and bge-small |
 | Reranking | `rerank/rerank_bm25_minilm-l6.json`, `rerank/rerank_hybrid-score-bge-small_minilm-l6.json` | `ms-marco-MiniLM-L6-v2` |
-| Chunking: section-aware, fixed 220, fixed 170 | `chunking/chunking_bm25.json` | BM25 |
-| Query decomposition | `decomposition/decomposition_bm25.json` | BM25, 600 multi-issue and 1,000 single-issue queries |
-| Temporal leakage and outdated authority | `robustness/temporal_bm25.json` | BM25 |
-| Jurisdiction and scope detection | `robustness/jurisdiction_bm25.json` | BM25 |
+| Chunking: section-aware, fixed 220, fixed 170 | `chunking/chunking_*.json` | BM25, `bge-small`, hybrid |
+| Query decomposition | `decomposition/decomposition_*.json` | BM25, `bge-small`, hybrid; 600 multi-issue and 1,000 single-issue queries |
+| Temporal leakage and outdated authority | `robustness/temporal_*.json` | BM25, `bge-small`, hybrid |
+| Jurisdiction and scope detection | `robustness/jurisdiction_*.json` | BM25, `bge-small`, hybrid |
 | Abstention | `abstention/abstention_bm25.json`, `abstention/abstention_bm25+minilm-l6.json` | BM25 score and cross-encoder score |
 | Support-judge validation | `verification/judge_validation_lexical+nli-xsmall+nli-base.json` | 300 pairs of each kind, thresholds also tuned on development pairs |
 | Citation-checker validation | `verification/citation_checker_lexical.json`, `verification/citation_checker_nli-xsmall.json` | Eight planted error types |
@@ -79,8 +79,10 @@ the eligibility restriction used here.
 
 ## Pending
 
-Dense and hybrid variants of the chunking, decomposition, temporal and
-jurisdiction experiments also remain pending.
+No planned experiment is pending. The dense and hybrid variants of the chunking,
+decomposition, temporal and jurisdiction experiments ran locally on 2026-12-12 at
+`24f00f0` with `bge-small`. They have not been run with the legal encoder, whose index
+is not held locally. The Kaggle `full` plan has not been run.
 
 ## Verified without being an experiment
 

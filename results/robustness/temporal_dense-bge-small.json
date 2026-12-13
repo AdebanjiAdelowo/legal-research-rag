@@ -1,0 +1,528 @@
+{
+  "created": "2026-12-12T21:16:33+0100",
+  "config": {
+    "experiment": "temporal",
+    "retriever": "dense-bge-small",
+    "encoder": {
+      "model": "BAAI/bge-small-en-v1.5",
+      "revision": "5c38ec7c405ec4b44b94cc5a9bb96e735b38267a"
+    }
+  },
+  "corpus_version": "c1b900e309df",
+  "git": {
+    "commit": "24f00f09986ab148e7ba2c020f93f2c0dce8c6b4",
+    "dirty_paths": []
+  },
+  "versions": {
+    "python": "3.12.2",
+    "numpy": "2.5.3",
+    "scipy": "1.18.1",
+    "torch": "2.14.1",
+    "sentence-transformers": "6.1.0",
+    "transformers": "5.19.0"
+  },
+  "device": {
+    "platform": "macOS-26.7.3-arm64-arm-64bit",
+    "machine": "arm64",
+    "device": "mps"
+  },
+  "leakage": {
+    "history": {
+      "n": 800,
+      "date_range": [
+        "1975-02-11",
+        "1999-12-30"
+      ],
+      "corpus_share_eligible_mean": 0.488,
+      "as_of_filter": {
+        "recall@1": {
+          "mean": 0.115,
+          "ci_low": 0.0938,
+          "ci_high": 0.1375,
+          "n": 800
+        },
+        "recall@5": {
+          "mean": 0.3275,
+          "ci_low": 0.2963,
+          "ci_high": 0.36,
+          "n": 800
+        },
+        "recall@10": {
+          "mean": 0.425,
+          "ci_low": 0.3925,
+          "ci_high": 0.4587,
+          "n": 800
+        },
+        "recall@20": {
+          "mean": 0.5437,
+          "ci_low": 0.5088,
+          "ci_high": 0.5775,
+          "n": 800
+        },
+        "recall@100": {
+          "mean": 0.7538,
+          "ci_low": 0.7238,
+          "ci_high": 0.7837,
+          "n": 800
+        },
+        "mrr@10": {
+          "mean": 0.204,
+          "ci_low": 0.1815,
+          "ci_high": 0.2266,
+          "n": 800
+        },
+        "ndcg@10": {
+          "mean": 0.2563,
+          "ci_low": 0.2331,
+          "ci_high": 0.2801,
+          "n": 800
+        },
+        "precision@1": {
+          "mean": 0.115,
+          "ci_low": 0.0938,
+          "ci_high": 0.1375,
+          "n": 800
+        },
+        "precision@5": {
+          "mean": 0.0655,
+          "ci_low": 0.0592,
+          "ci_high": 0.072,
+          "n": 800
+        },
+        "precision@10": {
+          "mean": 0.0425,
+          "ci_low": 0.0393,
+          "ci_high": 0.0459,
+          "n": 800
+        },
+        "passage_hit@1": {
+          "mean": 0.0388,
+          "ci_low": 0.0263,
+          "ci_high": 0.0526,
+          "n": 798
+        },
+        "passage_hit@5": {
+          "mean": 0.104,
+          "ci_low": 0.084,
+          "ci_high": 0.1253,
+          "n": 798
+        },
+        "passage_hit@10": {
+          "mean": 0.1454,
+          "ci_low": 0.1215,
+          "ci_high": 0.1704,
+          "n": 798
+        },
+        "passage_hit@20": {
+          "mean": 0.2068,
+          "ci_low": 0.1792,
+          "ci_high": 0.2343,
+          "n": 798
+        },
+        "passage_mrr@10": {
+          "mean": 0.0662,
+          "ci_low": 0.0525,
+          "ci_high": 0.0811,
+          "n": 798
+        }
+      },
+      "no_filter": {
+        "recall@1": {
+          "mean": 0.0612,
+          "ci_low": 0.0462,
+          "ci_high": 0.0775,
+          "n": 800
+        },
+        "recall@5": {
+          "mean": 0.2313,
+          "ci_low": 0.2037,
+          "ci_high": 0.2612,
+          "n": 800
+        },
+        "recall@10": {
+          "mean": 0.3063,
+          "ci_low": 0.2762,
+          "ci_high": 0.3375,
+          "n": 800
+        },
+        "recall@20": {
+          "mean": 0.415,
+          "ci_low": 0.3825,
+          "ci_high": 0.45,
+          "n": 800
+        },
+        "recall@100": {
+          "mean": 0.6613,
+          "ci_low": 0.6287,
+          "ci_high": 0.6963,
+          "n": 800
+        },
+        "mrr@10": {
+          "mean": 0.1267,
+          "ci_low": 0.1096,
+          "ci_high": 0.1442,
+          "n": 800
+        },
+        "ndcg@10": {
+          "mean": 0.1691,
+          "ci_low": 0.1497,
+          "ci_high": 0.1884,
+          "n": 800
+        },
+        "precision@1": {
+          "mean": 0.0612,
+          "ci_low": 0.0462,
+          "ci_high": 0.0775,
+          "n": 800
+        },
+        "precision@5": {
+          "mean": 0.0462,
+          "ci_low": 0.0407,
+          "ci_high": 0.0522,
+          "n": 800
+        },
+        "precision@10": {
+          "mean": 0.0306,
+          "ci_low": 0.0276,
+          "ci_high": 0.0338,
+          "n": 800
+        },
+        "passage_hit@1": {
+          "mean": 0.0213,
+          "ci_low": 0.0125,
+          "ci_high": 0.0314,
+          "n": 798
+        },
+        "passage_hit@5": {
+          "mean": 0.0677,
+          "ci_low": 0.0514,
+          "ci_high": 0.0852,
+          "n": 798
+        },
+        "passage_hit@10": {
+          "mean": 0.0965,
+          "ci_low": 0.0777,
+          "ci_high": 0.1178,
+          "n": 798
+        },
+        "passage_hit@20": {
+          "mean": 0.1366,
+          "ci_low": 0.1128,
+          "ci_high": 0.1604,
+          "n": 798
+        },
+        "passage_mrr@10": {
+          "mean": 0.04,
+          "ci_low": 0.0296,
+          "ci_high": 0.0513,
+          "n": 798
+        },
+        "future_share@10": {
+          "mean": 0.4904,
+          "ci_low": 0.4729,
+          "ci_high": 0.5081
+        },
+        "top1_is_future": {
+          "mean": 0.4637,
+          "ci_low": 0.4288,
+          "ci_high": 0.4975
+        }
+      },
+      "comparisons": {
+        "as-of vs no filter [recall@10]": {
+          "metric": "recall@10",
+          "diff": 0.1187,
+          "ci_low": 0.0975,
+          "ci_high": 0.1412,
+          "p": 0.0001,
+          "n": 800,
+          "p_holm": 0.0003
+        },
+        "as-of vs no filter [ndcg@10]": {
+          "metric": "ndcg@10",
+          "diff": 0.0872,
+          "ci_low": 0.0759,
+          "ci_high": 0.0989,
+          "p": 0.0001,
+          "n": 800,
+          "p_holm": 0.0003
+        },
+        "as-of vs no filter [passage_hit@10]": {
+          "metric": "passage_hit@10",
+          "diff": 0.0489,
+          "ci_low": 0.0338,
+          "ci_high": 0.0652,
+          "p": 0.0001,
+          "n": 798,
+          "p_holm": 0.0003
+        }
+      }
+    },
+    "test": {
+      "n": 2000,
+      "date_range": [
+        "2010-01-04",
+        "2018-02-09"
+      ],
+      "corpus_share_eligible_mean": 0.992,
+      "as_of_filter": {
+        "recall@1": {
+          "mean": 0.062,
+          "ci_low": 0.052,
+          "ci_high": 0.073,
+          "n": 2000
+        },
+        "recall@5": {
+          "mean": 0.1845,
+          "ci_low": 0.167,
+          "ci_high": 0.202,
+          "n": 2000
+        },
+        "recall@10": {
+          "mean": 0.273,
+          "ci_low": 0.254,
+          "ci_high": 0.294,
+          "n": 2000
+        },
+        "recall@20": {
+          "mean": 0.3755,
+          "ci_low": 0.3535,
+          "ci_high": 0.398,
+          "n": 2000
+        },
+        "recall@100": {
+          "mean": 0.6495,
+          "ci_low": 0.6285,
+          "ci_high": 0.67,
+          "n": 2000
+        },
+        "mrr@10": {
+          "mean": 0.1158,
+          "ci_low": 0.1047,
+          "ci_high": 0.1274,
+          "n": 2000
+        },
+        "ndcg@10": {
+          "mean": 0.1525,
+          "ci_low": 0.1403,
+          "ci_high": 0.1653,
+          "n": 2000
+        },
+        "precision@1": {
+          "mean": 0.062,
+          "ci_low": 0.052,
+          "ci_high": 0.073,
+          "n": 2000
+        },
+        "precision@5": {
+          "mean": 0.0369,
+          "ci_low": 0.0334,
+          "ci_high": 0.0404,
+          "n": 2000
+        },
+        "precision@10": {
+          "mean": 0.0273,
+          "ci_low": 0.0254,
+          "ci_high": 0.0294,
+          "n": 2000
+        },
+        "passage_hit@1": {
+          "mean": 0.0201,
+          "ci_low": 0.0145,
+          "ci_high": 0.0266,
+          "n": 1994
+        },
+        "passage_hit@5": {
+          "mean": 0.0682,
+          "ci_low": 0.0577,
+          "ci_high": 0.0797,
+          "n": 1994
+        },
+        "passage_hit@10": {
+          "mean": 0.1008,
+          "ci_low": 0.0878,
+          "ci_high": 0.1139,
+          "n": 1994
+        },
+        "passage_hit@20": {
+          "mean": 0.1479,
+          "ci_low": 0.1329,
+          "ci_high": 0.1645,
+          "n": 1994
+        },
+        "passage_mrr@10": {
+          "mean": 0.0414,
+          "ci_low": 0.0347,
+          "ci_high": 0.0488,
+          "n": 1994
+        }
+      },
+      "no_filter": {
+        "recall@1": {
+          "mean": 0.0605,
+          "ci_low": 0.0505,
+          "ci_high": 0.071,
+          "n": 2000
+        },
+        "recall@5": {
+          "mean": 0.183,
+          "ci_low": 0.166,
+          "ci_high": 0.2005,
+          "n": 2000
+        },
+        "recall@10": {
+          "mean": 0.269,
+          "ci_low": 0.2495,
+          "ci_high": 0.2895,
+          "n": 2000
+        },
+        "recall@20": {
+          "mean": 0.3735,
+          "ci_low": 0.3515,
+          "ci_high": 0.396,
+          "n": 2000
+        },
+        "recall@100": {
+          "mean": 0.648,
+          "ci_low": 0.627,
+          "ci_high": 0.669,
+          "n": 2000
+        },
+        "mrr@10": {
+          "mean": 0.1142,
+          "ci_low": 0.1031,
+          "ci_high": 0.1256,
+          "n": 2000
+        },
+        "ndcg@10": {
+          "mean": 0.1503,
+          "ci_low": 0.1383,
+          "ci_high": 0.1628,
+          "n": 2000
+        },
+        "precision@1": {
+          "mean": 0.0605,
+          "ci_low": 0.0505,
+          "ci_high": 0.071,
+          "n": 2000
+        },
+        "precision@5": {
+          "mean": 0.0366,
+          "ci_low": 0.0332,
+          "ci_high": 0.0401,
+          "n": 2000
+        },
+        "precision@10": {
+          "mean": 0.0269,
+          "ci_low": 0.025,
+          "ci_high": 0.029,
+          "n": 2000
+        },
+        "passage_hit@1": {
+          "mean": 0.0196,
+          "ci_low": 0.0135,
+          "ci_high": 0.0256,
+          "n": 1994
+        },
+        "passage_hit@5": {
+          "mean": 0.0677,
+          "ci_low": 0.0572,
+          "ci_high": 0.0792,
+          "n": 1994
+        },
+        "passage_hit@10": {
+          "mean": 0.0993,
+          "ci_low": 0.0863,
+          "ci_high": 0.1128,
+          "n": 1994
+        },
+        "passage_hit@20": {
+          "mean": 0.1469,
+          "ci_low": 0.1319,
+          "ci_high": 0.1635,
+          "n": 1994
+        },
+        "passage_mrr@10": {
+          "mean": 0.0408,
+          "ci_low": 0.0341,
+          "ci_high": 0.0482,
+          "n": 1994
+        },
+        "future_share@10": {
+          "mean": 0.0127,
+          "ci_low": 0.0104,
+          "ci_high": 0.0152
+        },
+        "top1_is_future": {
+          "mean": 0.015,
+          "ci_low": 0.01,
+          "ci_high": 0.0205
+        }
+      },
+      "comparisons": {
+        "as-of vs no filter [recall@10]": {
+          "metric": "recall@10",
+          "diff": 0.004,
+          "ci_low": 0.0015,
+          "ci_high": 0.007,
+          "p": 0.007,
+          "n": 2000,
+          "p_holm": 0.014
+        },
+        "as-of vs no filter [ndcg@10]": {
+          "metric": "ndcg@10",
+          "diff": 0.0022,
+          "ci_low": 0.0012,
+          "ci_high": 0.0033,
+          "p": 0.0001,
+          "n": 2000,
+          "p_holm": 0.0003
+        },
+        "as-of vs no filter [passage_hit@10]": {
+          "metric": "passage_hit@10",
+          "diff": 0.0015,
+          "ci_low": 0.0,
+          "ci_high": 0.0035,
+          "p": 0.24708,
+          "n": 1994,
+          "p_holm": 0.24708
+        }
+      }
+    }
+  },
+  "outdated_authority": {
+    "n": 2000,
+    "k": 10,
+    "treatment_table_cases_in_corpus": 9,
+    "queries_with_case_already_overruled_in_top_k": {
+      "mean": 0.017,
+      "ci_low": 0.0115,
+      "ci_high": 0.0225
+    },
+    "queries_with_case_overruled_later_in_top_k": {
+      "mean": 0.0025,
+      "ci_low": 0.0005,
+      "ci_high": 0.005
+    },
+    "gold_case_already_overruled_when_quoted": 12,
+    "gold_case_overruled_after_query_date": 7,
+    "most_frequent_already_overruled": [
+      [
+        "Saucier v. Katz, 533 U.S. 194 (2001)",
+        22
+      ],
+      [
+        "Conley v. Gibson, 355 U.S. 41 (1957)",
+        8
+      ],
+      [
+        "Ohio v. Roberts, 448 U.S. 56 (1980)",
+        3
+      ],
+      [
+        "Olmstead v. United States, 277 U.S. 438 (1928)",
+        1
+      ]
+    ]
+  }
+}
